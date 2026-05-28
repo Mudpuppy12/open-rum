@@ -203,20 +203,24 @@ void rumSound::ScriptBind()
 
   Sqrat::DerivedClass<rumSound, rumGameObject, Sqrat::NoConstructor<rumSound>> cSound( pcVM, "rumSound" );
   cSound
-    .Func( "IsPaused", &IsPaused )
-    .Func( "IsPlaying", &IsPlaying )
-    .Func( "IsStopped", &IsStopped )
-    .Func( "IsStopping", &IsStopping )
-    .Func( "SetVolume", &SetVolume )
-    .Func( "GetVolume", &GetVolume )
-    .Overload<bool( rumSound::* )( void )>( "Play", &Play )
-    .Overload<bool( rumSound::* )( float )>( "Play", &Play )
-    .Overload<bool( rumSound::* )( const rumPosition& )>( "Play3D", &Play3D )
-    .Overload<bool( rumSound::* )( const rumPosition&, float )>( "Play3D", &Play3D )
-    .Overload<bool( rumSound::* )( const rumVector& )>( "Play3DOnListerner", &Play3DOnListener )
-    .Overload<bool( rumSound::* )( const rumVector&, float )>( "Play3DOnListener", &Play3DOnListener )
-    .Overload<void( rumSound::* )( void )>( "Stop", &Stop )
-    .Overload<void( rumSound::* )( float )>( "Stop", &Stop );
+    .Func( "IsPaused", &rumSound::IsPaused )
+    .Func( "IsPlaying", &rumSound::IsPlaying )
+    .Func( "IsStopped", &rumSound::IsStopped )
+    .Func( "IsStopping", &rumSound::IsStopping )
+    .Func( "SetVolume", &rumSound::SetVolume )
+    .Func( "GetVolume", &rumSound::GetVolume )
+    .Overload<bool( rumSound::* )( void )>( "Play", static_cast<bool( rumSound::* )( void )>( &rumSound::Play ) )
+    .Overload<bool( rumSound::* )( float )>( "Play", static_cast<bool( rumSound::* )( float )>( &rumSound::Play ) )
+    .Overload<bool( rumSound::* )( const rumPosition& )>(
+      "Play3D", static_cast<bool( rumSound::* )( const rumPosition& )>( &rumSound::Play3D ) )
+    .Overload<bool( rumSound::* )( const rumPosition&, float )>(
+      "Play3D", static_cast<bool( rumSound::* )( const rumPosition&, float )>( &rumSound::Play3D ) )
+    .Overload<bool( rumSound::* )( const rumVector& )>(
+      "Play3DOnListerner", static_cast<bool( rumSound::* )( const rumVector& )>( &rumSound::Play3DOnListener ) )
+    .Overload<bool( rumSound::* )( const rumVector&, float )>(
+      "Play3DOnListener", static_cast<bool( rumSound::* )( const rumVector&, float )>( &rumSound::Play3DOnListener ) )
+    .Overload<void( rumSound::* )( void )>( "Stop", static_cast<void( rumSound::* )( void )>( &rumSound::Stop ) )
+    .Overload<void( rumSound::* )( float )>( "Stop", static_cast<void( rumSound::* )( float )>( &rumSound::Stop ) );
   Sqrat::RootTable( pcVM ).Bind( "rumSoundBase", cSound );
 
   Sqrat::RootTable( pcVM )

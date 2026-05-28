@@ -165,6 +165,6 @@ void Logger::SetOutputColor( uint16_t i_uiColor )
 #ifdef WIN32
   SetConsoleTextAttribute( GetStdHandle( STD_OUTPUT_HANDLE ), (WORD)i_uiColor );
 #else
-  printf( "\x1B[%hdm", i_rcColor );
+  printf( "\x1B[%hdm", i_uiColor );
 #endif
 }

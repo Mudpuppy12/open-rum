@@ -1201,46 +1201,97 @@ void rumMap::ScriptBind()
 
   Sqrat::DerivedClass<rumMap, rumGameObject, Sqrat::NoConstructor<rumMap>> cMap( pcVM, "rumMap" );
   cMap
-    .Func( "AddPawn", &AddPawnVM )
-    .Func( "GetNumColumns", &GetCols )
-    .Func( "GetNumRows", &GetRows )
-    .Func( "GetDistance", &GetDistance )
-    .Func( "GetExitMapID", &GetExitMapID )
-    .Func( "GetExitPosition", &GetExitPos )
-    .Func( "GetBorderTile", &GetBorderTile )
-    .Func( "SetBorderTile", &SetBorderTile )
-    .Func( "GetDirectionVector", &GetDirectionVector )
-    .Func( "GetAllPawns", &ScriptGetAllPawns )
-    .Func( "GetAllPlayers", &ScriptGetAllPlayers )
-    .Func( "GetNumPlayers", &GetNumPlayers )
-    .Func( "GetPawns", &ScriptGetPawns )
-    .Func( "GetPlayers", &ScriptGetPlayers )
-    .Func( "HasClearPath", &HasClearPath )
-    .Func( "IsPositionWithinBounds", &IsWithinBounds )
-    .Func( "IsPositionWithinRadius", &IsWithinRadius )
-    .Func( "RemovePawn", &RemovePawnVM )
-    .Func( "SupportsWrapping", &Wraps )
-    .Overload<rumPlayer* ( rumMap::* )( const rumPosition& ) const>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t ) const>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType ) const>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType, bool ) const>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>( "IsPositionWithinTileDistance", &IsWithinTileDistance )
-    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>( "IsPositionWithinTileDistance", &IsWithinTileDistance )
-    .Overload<uint32_t( rumMap::* )( const rumPosition&, const rumPosition& ) const>( "GetTileDistance", &GetTileDistance )
-    .Overload<uint32_t( rumMap::* )( const rumPosition&, const rumPosition&, rumDirectionType ) const>( "GetTileDistance", &GetTileDistance )
-    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>( "TestLOS", &HasLineOfSight )
-    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>( "TestLOS", &HasLineOfSight )
-    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition& ) const>( "TestLOS", &HasLineOfSight )
-    .Overload<rumPositionIterator( rumMap::* )( const rumPosition& ) const>( "GetPositionData", &GetPositionIterator )
-    .Overload<rumPositionIterator( rumMap::* )( int32_t, int32_t ) const>( "GetPositionData", &GetPositionIterator )
-    .Overload<bool( rumMap::* )( rumPawn*, rumMap*, const rumPosition& )>( "TransferPawn", &TransferPawn )
-    .Overload<bool( rumMap::* )( rumPawn*, rumMap*, const rumPosition&, bool )>( "TransferPawn", &TransferPawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags, uint32_t )>( "MovePawn", &MovePawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags )>( "MovePawn", &MovePawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition& )>( "MovePawn", &MovePawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags, uint32_t )>( "OffsetPawn", &OffsetPawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags )>( "OffsetPawn", &OffsetPawn )
-    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector& )>( "OffsetPawn", &OffsetPawn );
+    .Func( "AddPawn", &rumMap::AddPawnVM )
+    .Func( "GetNumColumns", &rumMap::GetCols )
+    .Func( "GetNumRows", &rumMap::GetRows )
+    .Func( "GetDistance", &rumMap::GetDistance )
+    .Func( "GetExitMapID", &rumMap::GetExitMapID )
+    .Func( "GetExitPosition", &rumMap::GetExitPos )
+    .Func( "GetBorderTile", &rumMap::GetBorderTile )
+    .Func( "SetBorderTile", &rumMap::SetBorderTile )
+    .Func( "GetDirectionVector", &rumMap::GetDirectionVector )
+    .Func( "GetAllPawns", &rumMap::ScriptGetAllPawns )
+    .Func( "GetAllPlayers", &rumMap::ScriptGetAllPlayers )
+    .Func( "GetNumPlayers", &rumMap::GetNumPlayers )
+    .Func( "GetPawns", &rumMap::ScriptGetPawns )
+    .Func( "GetPlayers", &rumMap::ScriptGetPlayers )
+    .Func( "HasClearPath", &rumMap::HasClearPath )
+    .Func( "IsPositionWithinBounds", &rumMap::IsWithinBounds )
+    .Func( "IsPositionWithinRadius", &rumMap::IsWithinRadius )
+    .Func( "RemovePawn", &rumMap::RemovePawnVM )
+    .Func( "SupportsWrapping", &rumMap::Wraps )
+    .Overload<rumPlayer* ( rumMap::* )( const rumPosition& ) const>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumMap::* )( const rumPosition& ) const>( &rumMap::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t ) const>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t ) const>( &rumMap::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType ) const>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType ) const>(
+        &rumMap::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType, bool ) const>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumMap::* )( const rumPosition&, uint32_t, rumDirectionType, bool ) const>(
+        &rumMap::GetNearestPlayer ) )
+    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>(
+      "IsPositionWithinTileDistance",
+      static_cast<bool ( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>(
+        &rumMap::IsWithinTileDistance ) )
+    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>(
+      "IsPositionWithinTileDistance",
+      static_cast<bool ( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>(
+        &rumMap::IsWithinTileDistance ) )
+    .Overload<uint32_t( rumMap::* )( const rumPosition&, const rumPosition& ) const>(
+      "GetTileDistance",
+      static_cast<uint32_t ( rumMap::* )( const rumPosition&, const rumPosition& ) const>( &rumMap::GetTileDistance ) )
+    .Overload<uint32_t( rumMap::* )( const rumPosition&, const rumPosition&, rumDirectionType ) const>(
+      "GetTileDistance",
+      static_cast<uint32_t ( rumMap::* )( const rumPosition&, const rumPosition&, rumDirectionType ) const>(
+        &rumMap::GetTileDistance ) )
+    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>(
+      "TestLOS",
+      static_cast<bool ( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t, rumDirectionType ) const>(
+        &rumMap::HasLineOfSight ) )
+    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>(
+      "TestLOS",
+      static_cast<bool ( rumMap::* )( const rumPosition&, const rumPosition&, uint32_t ) const>(
+        &rumMap::HasLineOfSight ) )
+    .Overload<bool( rumMap::* )( const rumPosition&, const rumPosition& ) const>(
+      "TestLOS",
+      static_cast<bool ( rumMap::* )( const rumPosition&, const rumPosition& ) const>( &rumMap::HasLineOfSight ) )
+    .Overload<rumPositionIterator( rumMap::* )( const rumPosition& ) const>(
+      "GetPositionData",
+      static_cast<rumPositionIterator ( rumMap::* )( const rumPosition& ) const>( &rumMap::GetPositionIterator ) )
+    .Overload<rumPositionIterator( rumMap::* )( int32_t, int32_t ) const>(
+      "GetPositionData",
+      static_cast<rumPositionIterator ( rumMap::* )( int32_t, int32_t ) const>( &rumMap::GetPositionIterator ) )
+    .Overload<bool( rumMap::* )( rumPawn*, rumMap*, const rumPosition& )>(
+      "TransferPawn",
+      static_cast<bool ( rumMap::* )( rumPawn*, rumMap*, const rumPosition& )>( &rumMap::TransferPawn ) )
+    .Overload<bool( rumMap::* )( rumPawn*, rumMap*, const rumPosition&, bool )>(
+      "TransferPawn",
+      static_cast<bool ( rumMap::* )( rumPawn*, rumMap*, const rumPosition&, bool )>( &rumMap::TransferPawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags, uint32_t )>(
+      "MovePawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags, uint32_t )>(
+        &rumMap::MovePawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags )>(
+      "MovePawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumPosition&, rumMoveFlags )>( &rumMap::MovePawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumPosition& )>(
+      "MovePawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumPosition& )>( &rumMap::MovePawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags, uint32_t )>(
+      "OffsetPawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags, uint32_t )>(
+        &rumMap::OffsetPawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags )>(
+      "OffsetPawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumVector&, rumMoveFlags )>( &rumMap::OffsetPawn ) )
+    .Overload<rumMoveResultType( rumMap::* )( rumPawn*, const rumVector& )>(
+      "OffsetPawn",
+      static_cast<rumMoveResultType ( rumMap::* )( rumPawn*, const rumVector& )>( &rumMap::OffsetPawn ) );
   Sqrat::RootTable( pcVM ).Bind( "rumMapBase", cMap );
 
   Sqrat::RootTable( pcVM ).Func( "rumGetMap", Fetch );
@@ -1424,13 +1475,13 @@ int32_t rumMap::Serialize( rumResource& io_rcResource )
     {
       for( uint32_t i = 0; i < m_uiCols; ++i )
       {
-        io_rcResource << (rumDWord)eTileID;
+        io_rcResource << eTileID;
         m_pcData[j][i].m_eTileID = eTileID;
       }
     }
 
     // Read the border tile
-    io_rcResource << (rumDWord)eTileID;
+    io_rcResource << eTileID;
     m_eBorderTileID = eTileID;
 
     io_rcResource << (rumDWord&)m_eExitMapID;

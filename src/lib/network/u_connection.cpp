@@ -122,8 +122,8 @@ namespace rumNetwork
     }
 
     // Perform the actual winsock receive
-    const int32_t iBytesReceived{ recv( m_iSocket, m_pcRecvBuffer + m_uiRecvBufferUsed,
-                                  m_uiRecvBufferCapacity - m_uiRecvBufferUsed, 0 ) };
+    const int32_t iBytesReceived{ static_cast<int32_t>(
+      recv( m_iSocket, m_pcRecvBuffer + m_uiRecvBufferUsed, m_uiRecvBufferCapacity - m_uiRecvBufferUsed, 0 ) ) };
 
     if( ( 0 == iBytesReceived ) || ( SOCKET_ERROR == iBytesReceived ) )
     {
@@ -270,7 +270,7 @@ namespace rumNetwork
     if( m_uiSendBufferUsed > 0 )
     {
       // Perform the actual winsock send
-      const int32_t iBytesSent{ send( m_iSocket, m_pcSendBuffer, m_uiSendBufferUsed, 0 ) };
+      const int32_t iBytesSent{ static_cast<int32_t>( send( m_iSocket, m_pcSendBuffer, m_uiSendBufferUsed, 0 ) ) };
       if( ( 0 == iBytesSent ) || ( SOCKET_ERROR == iBytesSent ) )
       {
         // Let the program handle the error result

@@ -306,10 +306,10 @@ void rumLanguage::ScriptBind()
 
   Sqrat::Class<rumLanguage> cLanguage( pcVM, "rumLanguage" );
   cLanguage
-    .Func( "GetCode", &GetCode )
-    .Func( "GetID", &GetID )
-    .Func( "GetName", &GetName )
-    .Func( "IsValid", &IsValid );
+    .Func( "GetCode", &rumLanguage::GetCode )
+    .Func( "GetID", &rumLanguage::GetID )
+    .Func( "GetName", &rumLanguage::GetName )
+    .Func( "IsValid", &rumLanguage::IsValid );
   Sqrat::RootTable( pcVM ).Bind( "rumLanguage", cLanguage );
 
   Sqrat::RootTable( pcVM )

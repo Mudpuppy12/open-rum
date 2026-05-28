@@ -224,8 +224,8 @@ void rumClientGraphicBase::MessageBox( const std::string& i_strMsg )
 {
 #ifdef WIN32
   MessageBoxA( NULL, i_strMsg.c_str(), "RUM Client", MB_OK | MB_SYSTEMMODAL | MB_SETFOREGROUND );
-#elif
-#error // implement for your platform
+#else
+  RUM_COUT( i_strMsg << '\n' );
 #endif
 }
 

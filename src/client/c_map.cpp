@@ -716,14 +716,19 @@ void rumClientMap::ScriptBind()
 
   Sqrat::DerivedClass<rumClientMap, rumMap> cClientMap( pcVM, "rumClientMap" );
   cClientMap
-    .Func( "GetDrawProps", &GetDrawProps )
-    .Func( "SetDrawProps", &SetDrawProps )
-    .Overload<bool( rumClientMap::* )( const rumPoint& ) const>( "IsPositionLit", &PositionLit )
-    .Overload<bool( rumClientMap::* )( int32_t, int32_t ) const>( "IsPositionLit", &PositionLit )
-    .Overload<void( rumClientMap::* )( const rumPoint&, const rumPoint& )>( "Draw", &Draw )
-    .Overload<void( rumClientMap::* )( const rumPoint&, int32_t, int32_t )>( "Draw", &Draw )
+    .Func( "GetDrawProps", &rumClientMap::GetDrawProps )
+    .Func( "SetDrawProps", &rumClientMap::SetDrawProps )
+    .Overload<bool( rumClientMap::* )( const rumPoint& ) const>(
+      "IsPositionLit", static_cast<bool( rumClientMap::* )( const rumPoint& ) const>( &rumClientMap::PositionLit ) )
+    .Overload<bool( rumClientMap::* )( int32_t, int32_t ) const>(
+      "IsPositionLit", static_cast<bool( rumClientMap::* )( int32_t, int32_t ) const>( &rumClientMap::PositionLit ) )
+    .Overload<void( rumClientMap::* )( const rumPoint&, const rumPoint& )>(
+      "Draw", static_cast<void( rumClientMap::* )( const rumPoint&, const rumPoint& )>( &rumClientMap::Draw ) )
+    .Overload<void( rumClientMap::* )( const rumPoint&, int32_t, int32_t )>(
+      "Draw", static_cast<void( rumClientMap::* )( const rumPoint&, int32_t, int32_t )>( &rumClientMap::Draw ) )
     // int32, int32, rumPoint& - TODO - how to support this?
-    .Overload<void( rumClientMap::* )( int32_t, int32_t, int32_t, int32_t )>( "Draw", &Draw );
+    .Overload<void( rumClientMap::* )( int32_t, int32_t, int32_t, int32_t )>(
+      "Draw", static_cast<void( rumClientMap::* )( int32_t, int32_t, int32_t, int32_t )>( &rumClientMap::Draw ) );
   Sqrat::RootTable( pcVM ).Bind( SCRIPT_MAP_NATIVE_CLASS, cClientMap );
 
   Sqrat::RootTable( pcVM )

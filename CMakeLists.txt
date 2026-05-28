@@ -10,8 +10,19 @@ set(CMAKE_CONFIGURATION_TYPES Debug Release )
 
 project(rum)
 
-set(USE_GLFW ON)
-set(USE_FMOD ON)
+option(USE_GLFW "Build with GLFW graphics/input support" ON)
+option(USE_FMOD "Build with FMOD audio support" ON)
+option(RUM_BUILD_SERVER_ONLY "Build only the RUM server and required libraries" OFF)
+option(RUM_BUILD_CLIENT_ONLY "Build only the RUM client and required libraries" OFF)
+
+if(RUM_BUILD_SERVER_ONLY AND RUM_BUILD_CLIENT_ONLY)
+  message(FATAL_ERROR "RUM_BUILD_SERVER_ONLY and RUM_BUILD_CLIENT_ONLY cannot both be enabled")
+endif()
+
+if(APPLE AND RUM_BUILD_CLIENT_ONLY)
+  set(USE_GLFW ON CACHE BOOL "Build with GLFW graphics/input support" FORCE)
+  set(USE_FMOD OFF CACHE BOOL "Build with FMOD audio support" FORCE)
+endif()
 
 #function(add_precompiled_header PRECOMPILED_HEADER SOURCE_VARIABLE_NAME)
 #  if(MSVC)
@@ -55,7 +66,7 @@ if(WIN32)
   add_definitions(-D_WIN32)
   add_definitions(-DWIN32)
 else()
-  message("ADD YOUR OS DEFINES HERE")
+  add_definitions(-DRUM_POSIX)
 endif()
 
 set(SDK_PATH ${CMAKE_CURRENT_LIST_DIR}/sdk)
@@ -88,7 +99,7 @@ include_directories(${SDK_PATH}/observe/include)
 
 include_directories(${SDK_PATH}/sqlite)
 
-if(${CMAKE_CL_64})
+if(CMAKE_CL_64)
   link_directories(${SDK_PATH}/sqlite/lib/x64)
 endif()
 
@@ -98,8 +109,11 @@ include_directories(${SDK_PATH}/sqrat/include)
 include_directories(${SDK_PATH}/squirrel/include)
 include_directories(${SDK_PATH}/squirrel/squirrel)
 
-if(${CMAKE_CL_64})
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   add_definitions(-D_SQ64)
+endif()
+
+if(CMAKE_CL_64)
   link_directories(${SDK_PATH}/squirrel/lib/x64)
 endif()
 
@@ -107,8 +121,28 @@ endif()
 
 include_directories(${SDK_PATH}/zlib)
 
-if(${CMAKE_CL_64})
+if(CMAKE_CL_64)
   link_directories(${SDK_PATH}/zlib/lib/x64)
+endif()
+
+if(UNIX AND NOT WIN32)
+  find_package(Threads REQUIRED)
+  find_package(ZLIB REQUIRED)
+
+  find_path(SQLITE3_INCLUDE_DIR sqlite3.h)
+  find_library(SQLITE3_LIBRARY sqlite3)
+  find_library(SQUIRREL_LIBRARY squirrel)
+  find_library(SQSTDLIB_LIBRARY sqstdlib)
+
+  if(NOT SQLITE3_INCLUDE_DIR OR NOT SQLITE3_LIBRARY)
+    message(FATAL_ERROR "SQLite3 development files are required to build rum_server on Linux")
+  endif()
+
+  if(NOT SQUIRREL_LIBRARY OR NOT SQSTDLIB_LIBRARY)
+    message(FATAL_ERROR "Squirrel and sqstdlib libraries are required to build rum_server on Linux")
+  endif()
+
+  include_directories(${SQLITE3_INCLUDE_DIR})
 endif()
 
 # -----------------------------------------------------------------------------
@@ -133,7 +167,15 @@ endif()
 # Recurse into the src subdirectories
 ADD_SUBDIRECTORY(src/lib)
 ADD_SUBDIRECTORY(src/debugger)
-ADD_SUBDIRECTORY(src/server)
-ADD_SUBDIRECTORY(src/portal)
-ADD_SUBDIRECTORY(src/client)
-ADD_SUBDIRECTORY(src/editor)
+if(NOT RUM_BUILD_CLIENT_ONLY)
+  ADD_SUBDIRECTORY(src/server)
+endif()
+if(NOT RUM_BUILD_SERVER_ONLY)
+  if(NOT RUM_BUILD_CLIENT_ONLY)
+    ADD_SUBDIRECTORY(src/portal)
+  endif()
+  ADD_SUBDIRECTORY(src/client)
+  if(NOT RUM_BUILD_CLIENT_ONLY)
+    ADD_SUBDIRECTORY(src/editor)
+  endif()
+endif()

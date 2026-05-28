@@ -225,10 +225,10 @@ void rumTileAsset::ScriptBind()
 
   Sqrat::DerivedClass<rumTileAsset, rumAsset> cTileAsset( pcVM, ASSET_NATIVE_CLASS );
   cTileAsset
-    .Func( "GetBlocksLOS", &GetBlocksLOS )
-    .Func( "GetCollisionFlags", &GetCollisionFlags )
-    .Func( "IsCollision", &IsCollision )
-    .Func( "GetWeight", &GetWeight );
+    .Func( "GetBlocksLOS", &rumTileAsset::GetBlocksLOS )
+    .Func( "GetCollisionFlags", &rumTileAsset::GetCollisionFlags )
+    .Func( "IsCollision", &rumTileAsset::IsCollision )
+    .Func( "GetWeight", &rumTileAsset::GetWeight );
   Sqrat::RootTable( pcVM ).Bind( ASSET_NATIVE_CLASS, cTileAsset );
 
   // Bind all available assets to script

@@ -1,0 +1,29 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+      build-essential \
+      ca-certificates \
+      cmake \
+      git \
+      libsqlite3-dev \
+      ninja-build \
+      pkg-config \
+      zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 --branch v3.1 https://github.com/albertodemichelis/squirrel.git /tmp/squirrel \
+    && cmake -S /tmp/squirrel -B /tmp/squirrel-build -G Ninja \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_INSTALL_PREFIX=/usr/local \
+      -DINSTALL_INC_DIR=include/squirrel \
+      -DDISABLE_STATIC=ON \
+    && cmake --build /tmp/squirrel-build --target install \
+    && ldconfig \
+    && rm -rf /tmp/squirrel /tmp/squirrel-build
+
+WORKDIR /work
+
+CMD ["bash"]

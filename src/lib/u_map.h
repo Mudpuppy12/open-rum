@@ -408,7 +408,6 @@ protected:
 
   static Sqrat::Object s_sqClass;
 
-  typedef std::unordered_map< rumUniqueID, rumMap* > MapHash;
   static MapHash s_hashMaps;
 
   uint32_t m_uiRows{ 0 };

@@ -426,10 +426,10 @@ void rumGameObject::ScriptBind()
 
   Sqrat::DerivedClass<rumGameObject, rumPropertyContainer, Sqrat::NoConstructor<rumGameObject>> cGameObject( pcVM, "rumGameObject" );
   cGameObject
-    .Func( "GetAssetID", &GetAssetID )
-    .Func( "GetOriginType", &GetCreationType )
-    .Func( "GetName", &GetName )
-    .Func( "GetID", &GetGameID );
+    .Func( "GetAssetID", &rumGameObject::GetAssetID )
+    .Func( "GetOriginType", &rumGameObject::GetCreationType )
+    .Func( "GetName", &rumGameObject::GetName )
+    .Func( "GetID", &rumGameObject::GetGameID );
   Sqrat::RootTable( pcVM ).Bind( "rumGameObject", cGameObject );
 }
 

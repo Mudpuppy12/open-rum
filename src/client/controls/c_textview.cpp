@@ -458,11 +458,11 @@ uint32_t rumClientTextView::DrawEntry( const std::string& i_strText, bool i_bTes
         // Parse a color tag, expressed in hex
         char* pstrEnd{ nullptr };
         std::string strTag( match[0].first + 3, match[0].first + 5 );
-        const uint32_t r{ strtoul( strTag.c_str(), &pstrEnd, 16 ) };
+        const uint32_t r{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 16 ) ) };
         strTag = std::string( match[0].first + 5, match[0].first + 7 );
-        const uint32_t g{ strtoul( strTag.c_str(), &pstrEnd, 16 ) };
+        const uint32_t g{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 16 ) ) };
         strTag = std::string( match[0].first + 7, match[0].first + 9 );
-        const uint32_t b{ strtoul( strTag.c_str(), &pstrEnd, 16 ) };
+        const uint32_t b{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 16 ) ) };
         cFontColor = rumColor( r, g, b );
       }
       else if( regex_match( strToken, match, reColorDec ) )
@@ -471,11 +471,11 @@ uint32_t rumClientTextView::DrawEntry( const std::string& i_strText, bool i_bTes
         char* pstrEnd{ nullptr };
         const size_t uiOffset{ strToken.find_first_of( "#" ) + 1 };
         std::string strTag( strToken.substr( uiOffset ) );
-        const uint32_t r{ strtoul( strTag.c_str(), &pstrEnd, 10 ) };
+        const uint32_t r{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 10 ) ) };
         strTag.erase( 0, strTag.find_first_of( "," ) + 1 );
-        const uint32_t g{ strtoul( strTag.c_str(), &pstrEnd, 10 ) };
+        const uint32_t g{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 10 ) ) };
         strTag.erase( 0, strTag.find_first_of( "," ) + 1 );
-        const uint32_t b{ strtoul( strTag.c_str(), &pstrEnd, 10 ) };
+        const uint32_t b{ static_cast<uint32_t>( strtoul( strTag.c_str(), &pstrEnd, 10 ) ) };
         cFontColor = rumColor( r, g, b );
       }
       else if( regex_match( strToken, match, reFont ) )
@@ -536,7 +536,7 @@ uint32_t rumClientTextView::DrawEntry( const std::string& i_strText, bool i_bTes
                 if( strOptionalToken[0] == 'h' )
                 {
                   char* endptr{ nullptr };
-                  const uint32_t uiParsedHeight{ strtoul( &strOptionalToken[1], &endptr, 10 ) };
+                  const uint32_t uiParsedHeight{ static_cast<uint32_t>( strtoul( &strOptionalToken[1], &endptr, 10 ) ) };
                   if( uiParsedHeight != uiHeight )
                   {
                     uiHeight = uiParsedHeight;
@@ -546,7 +546,7 @@ uint32_t rumClientTextView::DrawEntry( const std::string& i_strText, bool i_bTes
                 else if( strOptionalToken[0] == 'w' )
                 {
                   char* endptr{ nullptr };
-                  const uint32_t uiParsedWidth{ strtoul( &strOptionalToken[1], &endptr, 10 ) };
+                  const uint32_t uiParsedWidth{ static_cast<uint32_t>( strtoul( &strOptionalToken[1], &endptr, 10 ) ) };
                   if( uiParsedWidth != uiWidth )
                   {
                     uiWidth = uiParsedWidth;
@@ -711,11 +711,11 @@ void rumClientTextView::ScriptBind()
 
   Sqrat::DerivedClass<rumClientTextView, rumClientScrollBuffer> cClientTextView( pcVM, "rumClientTextView" );
   cClientTextView
-    .Func( "CalculateEntryHeight", &CalculateEntryHeight )
-    .Func( "PopText", &PopText )
-    .Func( "PushText", &PushText )
-    .Func( "SetMaxEntries", &SetMaxEntries )
-    .Func( "SetNewestFirst", &SetNewestFirst );
+    .Func( "CalculateEntryHeight", &rumClientTextView::CalculateEntryHeight )
+    .Func( "PopText", &rumClientTextView::PopText )
+    .Func( "PushText", &rumClientTextView::PushText )
+    .Func( "SetMaxEntries", &rumClientTextView::SetMaxEntries )
+    .Func( "SetNewestFirst", &rumClientTextView::SetNewestFirst );
   Sqrat::RootTable( pcVM ).Bind( "rumTextView", cClientTextView );
 
   rumScript::CreateClassScript( "TextView", "rumTextView" );

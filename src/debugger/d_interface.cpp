@@ -34,6 +34,7 @@ SOFTWARE.
 #include <d_variable.h>
 #include <d_vm.h>
 
+#include <cstring>
 #include <mutex>
 #include <regex>
 
@@ -1537,7 +1538,8 @@ namespace rumDebugInterface
 
             ImGui::PushItemWidth( ImGui::GetColumnWidth() );
 
-            strncpy_s( strCWatchVariable, iter.m_strName.c_str(), iter.m_strName.length() + 1 );
+            std::strncpy( strCWatchVariable, iter.m_strName.c_str(), sizeof( strCWatchVariable ) - 1 );
+            strCWatchVariable[sizeof( strCWatchVariable ) - 1] = '\0';
             std::string strContentID{ "##" + iter.m_strName };
             if( ImGui::InputText( strContentID.c_str(), strCWatchVariable, IM_ARRAYSIZE( strCWatchVariable ),
                                   ImGuiInputTextFlags_EnterReturnsTrue ) )

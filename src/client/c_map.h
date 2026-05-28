@@ -146,7 +146,6 @@ private:
 
   MapDrawProps m_cMapDrawProps;
 
-  typedef rumMap super;
 };
 
 #endif // _C_MAP_H_

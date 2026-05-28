@@ -42,9 +42,9 @@ void rumClientLabel::ScriptBind()
 
   Sqrat::DerivedClass<rumClientLabel, rumClientControl> cClientLabel( pcVM, "rumClientLabel" );
   cClientLabel
-    .Func( "GetText", &GetText )
-    .Func( "SetText", &SetText )
-    .Func( "IsEmpty", &IsEmpty );
+    .Func( "GetText", &rumClientLabel::GetText )
+    .Func( "SetText", &rumClientLabel::SetText )
+    .Func( "IsEmpty", &rumClientLabel::IsEmpty );
   Sqrat::RootTable( pcVM ).Bind( "rumLabel", cClientLabel );
 
   rumScript::CreateClassScript( "Label", "rumLabel" );
@@ -248,11 +248,11 @@ void rumClientLabel::UpdateDisplay()
         // Parse a color tag, expressed in hex
         char* strEnd{ nullptr };
         std::string strTag( match[0].first + 3, match[0].first + 5 );
-        const uint32_t r{ strtoul( strTag.c_str(), &strEnd, 16 ) };
+        const uint32_t r{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 16 ) ) };
         strTag = std::string( match[0].first + 5, match[0].first + 7 );
-        const uint32_t g{ strtoul( strTag.c_str(), &strEnd, 16 ) };
+        const uint32_t g{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 16 ) ) };
         strTag = std::string( match[0].first + 7, match[0].first + 9 );
-        const uint32_t b{ strtoul( strTag.c_str(), &strEnd, 16 ) };
+        const uint32_t b{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 16 ) ) };
         cFontColor = rumColor( r, g, b );
       }
       else if( regex_match( strToken, match, reColorDec ) )
@@ -261,11 +261,11 @@ void rumClientLabel::UpdateDisplay()
         char* strEnd{ nullptr };
         const size_t uiOffset{ strToken.find_first_of( "#" ) + 1 };
         std::string strTag( strToken.substr( uiOffset ) );
-        const uint32_t r{ strtoul( strTag.c_str(), &strEnd, 10 ) };
+        const uint32_t r{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 10 ) ) };
         strTag.erase( 0, strTag.find_first_of( "," ) + 1 );
-        const uint32_t g{ strtoul( strTag.c_str(), &strEnd, 10 ) };
+        const uint32_t g{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 10 ) ) };
         strTag.erase( 0, strTag.find_first_of( "," ) + 1 );
-        const uint32_t b{ strtoul( strTag.c_str(), &strEnd, 10 ) };
+        const uint32_t b{ static_cast<uint32_t>( strtoul( strTag.c_str(), &strEnd, 10 ) ) };
         cFontColor = rumColor( r, g, b );
       }
       else if( regex_match( strToken, match, reFont ) )

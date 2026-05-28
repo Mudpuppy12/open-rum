@@ -1339,7 +1339,7 @@ namespace rumScript
     else if( PropertyValueType::StringToken == i_eValueType )
     {
       const int32_t eValue{ i_sqObject.Cast<int32_t>() };
-      std::string& strName{ rumStringTable::GetTokenName( eValue ) };
+      std::string strName{ rumStringTable::GetTokenName( eValue ) };
       if( !strName.empty() )
       {
         return strName;

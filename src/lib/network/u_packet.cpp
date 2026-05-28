@@ -5,6 +5,8 @@
 #include <u_rum.h>
 #include <u_utility.h>
 
+#include <algorithm>
+
 //#undef NETWORK_DEBUG
 //#define NETWORK_DEBUG 1
 

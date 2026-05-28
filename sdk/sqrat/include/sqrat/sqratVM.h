@@ -124,7 +124,7 @@ private:
 	#ifdef _MSC_VER
         scsprintf(buf, 512, _SC("%s:%d:%d: %s"), source, (int) line, (int) column, desc);
 	#else
-		scsprintf(buf, _SC("%s:%d:%d: %s"), source, (int) line, (int) column, desc);
+		scsprintf(buf, sizeof(buf) / sizeof(SQChar), _SC("%s:%d:%d: %s"), source, (int) line, (int) column, desc);
 	#endif
         buf[sizeof(buf)/sizeof(SQChar) - 1] = 0;
         s_getVM(v)->m_lastErrorMsg = buf;

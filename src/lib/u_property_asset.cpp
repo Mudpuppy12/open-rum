@@ -475,13 +475,13 @@ void rumPropertyAsset::ScriptBind()
 
   Sqrat::DerivedClass<rumPropertyAsset, rumAsset> cPropertyAsset( pcVM, ASSET_NATIVE_CLASS );
   cPropertyAsset
-    .Func( "GetEnumName", &GetEnumName )
-    .Func( "GetMaxValue", &GetMaxValue )
-    .Func( "GetMinValue", &GetMinValue )
-    .Func( "GetUserFlags", &GetUserFlags )
-    .Func( "GetValueType", &GetValueType_VM )
-    .Func( "IsAssetRef", &IsAssetRef )
-    .Func( "UsesConstraints", &GetUsesConstraints );
+    .Func( "GetEnumName", &rumPropertyAsset::GetEnumName )
+    .Func( "GetMaxValue", &rumPropertyAsset::GetMaxValue )
+    .Func( "GetMinValue", &rumPropertyAsset::GetMinValue )
+    .Func( "GetUserFlags", &rumPropertyAsset::GetUserFlags )
+    .Func( "GetValueType", &rumPropertyAsset::GetValueType_VM )
+    .Func( "IsAssetRef", &rumPropertyAsset::IsAssetRef )
+    .Func( "UsesConstraints", &rumPropertyAsset::GetUsesConstraints );
   Sqrat::RootTable( pcVM ).Bind( ASSET_NATIVE_CLASS, cPropertyAsset );
 
   // Bind all available assets to script

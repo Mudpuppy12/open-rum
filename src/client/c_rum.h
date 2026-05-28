@@ -45,7 +45,7 @@ struct rumConfig
 #ifdef WIN32
   int MessageProcedure( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam, int *pRetval );
 #else
-  #error add support for your custom message handler here
+  int MessageProcedure( void* hWnd, unsigned int uMsg, unsigned long wParam, long lParam, int *pRetval );
 #endif
 
 #endif // _C_RUM_H_

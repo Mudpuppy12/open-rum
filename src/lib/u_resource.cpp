@@ -293,13 +293,13 @@ void rumResource::ScriptBind()
 
   Sqrat::Class<rumResource, Sqrat::NoConstructor<rumResource>> cResource( pcVM, "rumResource" );
   cResource
-    .Func( "IsLoading", &IsLoading )
-    .Func( "IsSaving", &IsSaving )
-    .Func( "Serialize", &ScriptSerialize )
-    .Func( "SerializeBool", &ScriptSerializeBool )
-    .Func( "SerializeFloat", &ScriptSerializeFloat )
-    .Func( "SerializeInt", &ScriptSerializeInt )
-    .Func( "SerializeString", &ScriptSerializeString );
+    .Func( "IsLoading", &rumResource::IsLoading )
+    .Func( "IsSaving", &rumResource::IsSaving )
+    .Func( "Serialize", &rumResource::ScriptSerialize )
+    .Func( "SerializeBool", &rumResource::ScriptSerializeBool )
+    .Func( "SerializeFloat", &rumResource::ScriptSerializeFloat )
+    .Func( "SerializeInt", &rumResource::ScriptSerializeInt )
+    .Func( "SerializeString", &rumResource::ScriptSerializeString );
   Sqrat::RootTable( pcVM ).Bind( "rumResource", cResource );
 
   Sqrat::DerivedClass<rumResourceLoader, rumResource> cResourceLoader( pcVM, "rumResourceLoader" );

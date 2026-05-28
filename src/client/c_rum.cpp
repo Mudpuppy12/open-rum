@@ -49,6 +49,8 @@ SOFTWARE.
 
 #ifdef USE_FMOD
 #include <c_sound_fmod.h>
+#else
+#include <c_sound_noop.h>
 #endif // USE_FMOD
 
 #ifdef USE_GLFW
@@ -84,6 +86,10 @@ SOFTWARE.
 #include <queue>
 #include <thread>
 
+#ifndef WIN32
+#include <csignal>
+#endif
+
 #include <md5.h>
 #include <iniparser.h>
 
@@ -104,6 +110,8 @@ int32_t ConfigUpdate();
 
 #ifdef WIN32
 BOOL ConsoleCtrlHandler( DWORD i_eCtrlType );
+#else
+void SignalHandler( int32_t i_iSigNum );
 #endif
 
 int32_t InitDatabase();
@@ -165,8 +173,6 @@ int32_t main( int32_t i_iArgc, char* i_pcArgv[], char* i_pcEnvp[] )
 //#pragma execution_character_set("utf-8")
   SetConsoleOutputCP( CP_UTF8 );
   RUM_COUT( u8"ÙŠïñ§ ÇöÐê þÅ¶€: UTF8\n" );
-#else
-#error Change your codepage to UTF8
 #endif // WIN32
 
   ConfigInit( DEFAULT_CONFIG DEFAULT_CONFIG_EXT );
@@ -199,7 +205,9 @@ int32_t main( int32_t i_iArgc, char* i_pcArgv[], char* i_pcEnvp[] )
 #ifdef WIN32
   SetConsoleCtrlHandler( (PHANDLER_ROUTINE)ConsoleCtrlHandler, TRUE );
 #else
-#error Add a signal/control shutdown handler
+  signal( SIGTERM, SignalHandler );
+  signal( SIGINT, SignalHandler );
+  signal( SIGABRT, SignalHandler );
 #endif
 
   constexpr uint32_t uiInboundPacketSize{ 5 };
@@ -498,8 +506,12 @@ int32_t main( int32_t i_iArgc, char* i_pcArgv[], char* i_pcEnvp[] )
 
   if( g_bRestart )
   {
+#ifdef WIN32
     // Schedule the client for a restart
     _spawnv( P_NOWAIT, i_pcArgv[0], i_pcArgv );
+#else
+    Logger::LogStandard( "Restart is not supported on this platform" );
+#endif
   }
 
   Logger::LogStandard( "Client shutdown complete" );
@@ -742,6 +754,14 @@ BOOL ConsoleCtrlHandler( DWORD i_eCtrlType )
       return FALSE;
   }
 }
+#else
+void SignalHandler( int32_t i_iSigNum )
+{
+  RUM_COUT( "Signal " << i_iSigNum << " received\n" );
+  rumClientPlayer::RequestLogout();
+  rumClientAccount::AccountLogout();
+  g_cConfigStruct.m_bShutdown = true;
+}
 #endif // WIN32
 
 
@@ -880,8 +900,11 @@ int32_t MessageProcedure( HWND i_hWnd, UINT i_uiMsg, WPARAM i_piWParam, LPARAM i
   return 1;
 }
 #else
-#error Add support for your custom message handler here
-#endif // WIN32f
+int32_t MessageProcedure( void*, unsigned int, unsigned long, long, int32_t* )
+{
+  return 1;
+}
+#endif // WIN32
 
 
 void NetworkThread( const bool& i_rbShutdown )
@@ -931,11 +954,11 @@ void NetworkThread( const bool& i_rbShutdown )
       if( SOCKET_ERROR == eResult )
       {
         int32_t eError;
-        int32_t iErrorLength{ sizeof( eError ) };
+        socklen_t iErrorLength{ sizeof( eError ) };
 
-        getsockopt( iter->first, SOL_SOCKET, SO_ERROR, (char*)&eError, &iErrorLength );
+        getsockopt( iter->first, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>( &eError ), &iErrorLength );
 
-        if( !( ( NO_ERROR == eError ) || ( WSAEWOULDBLOCK == eError ) ) )
+        if( !( ( 0 == eError ) || ( WSAEWOULDBLOCK == eError ) ) )
         {
           bDisconnect = true;
         }
@@ -1512,7 +1535,7 @@ Sqrat::Object ScriptGetLastErrorString()
 
 int32_t ScriptLoad( const std::string& i_strFilePath )
 {
-#ifdef _DEBUG
+#if defined( _DEBUG ) || defined( RUM_POSIX )
   return rumScript::Load( i_strFilePath );
 #else
   return RESULT_FAILED;
@@ -1532,7 +1555,7 @@ Sqrat::Object ScriptReadConfig()
 
 int32_t ScriptRequire( const std::string& i_strFilePath )
 {
-#ifdef _DEBUG
+#if defined( _DEBUG ) || defined( RUM_POSIX )
   return rumScript::Require( i_strFilePath );
 #else
   return RESULT_FAILED;
@@ -1563,7 +1586,7 @@ void ShowUsage()
 #ifdef WIN32
   rumClientGraphic::MessageBox( "Launch rum_portal.exe to start a game." );
 #else
-#error UNHANDLED PLATFORM
+  RUM_COUT( "Launch the portal to start a game.\n" );
 #endif
 }
 

@@ -1,0 +1,7 @@
+.git
+.DS_Store
+bin
+build-linux
+cmake
+export*
+lib

@@ -10,8 +10,9 @@
 #include <netdb.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <string>
 
-namespace NetImgui { namespace Internal { namespace Network 
+namespace NetImgui { namespace Internal { namespace Network
 {
 
 struct SocketInfo
@@ -140,4 +141,3 @@ extern int sSuppresstLNK4221_NetImgui_NetworkPosix;
 int sSuppresstLNK4221_NetImgui_NetworkPosix(0);
 
 #endif // #if NETIMGUI_ENABLED && NETIMGUI_POSIX_SOCKETS_ENABLED
-

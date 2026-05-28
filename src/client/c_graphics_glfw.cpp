@@ -24,11 +24,21 @@
 #include <backends/imgui_impl_opengl3.h>
 #endif
 
-// Namespace required because of typedef BOOL conflict
+// Namespace required because of typedef BOOL conflict. FreeImage also defines WORD on
+// non-Windows, which conflicts with the platform compatibility macro.
+#ifdef WORD
+#undef WORD
+#define RUM_RESTORE_WORD
+#endif
 namespace FreeImage
 {
 #include <freeimage.h>
 }
+#ifdef RUM_RESTORE_WORD
+#define WORD unsigned short
+#undef RUM_RESTORE_WORD
+#endif
+using FreeImage::BYTE;
 
 
 // Static initializations
@@ -284,7 +294,7 @@ void rumClientGraphic::BlitStretch( rumGraphic& i_rcGraphic,
     return;
   }
 
-  auto& rcAttributes{ i_rcGraphic.GetAttributes() };
+  auto rcAttributes{ i_rcGraphic.GetAttributes() };
   const auto cAttributeCopy{ rcAttributes };
 
   rcAttributes.m_bDrawScaled = true;
@@ -455,26 +465,11 @@ void rumClientGraphic::CopyAlpha( const rumGraphic& i_rcGraphic )
 void rumClientGraphic::CopyFramebuffer( const rumGraphic& i_rcGraphic, const rumPoint& i_rcSrc,
                                         const rumPoint& i_rcDest, uint32_t i_uiWidth, uint32_t i_uiHeight )
 {
-  // We are going to copy the texture from our main framebuffer to a texture on the secondary framebuffer. Normally,
-  // we would need to bind to both, but we're already bound for read/draw on the main framebuffer.
-  glBindFramebuffer( GL_DRAW_FRAMEBUFFER, s_hFramebuffer[1] );
-
-  // Bind the destination draw to the second framebuffer's texture. We would normally need to bind GL_READ_FRAMEBUFFER
-  // as well, but in our case that is bound at init and never changes. Example
-  glFramebufferTexture2D( GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
-                          (GLuint)(size_t)i_rcGraphic.GetData(), 0 );
-
-  rumAssert( glCheckFramebufferStatus( GL_DRAW_FRAMEBUFFER ) == GL_FRAMEBUFFER_COMPLETE );
-
-  glBlitFramebuffer( i_rcSrc.m_iX, i_rcSrc.m_iY, i_rcSrc.m_iX + i_uiWidth, i_rcSrc.m_iY + i_uiHeight,
-                     i_rcDest.m_iX, i_rcDest.m_iY, i_rcDest.m_iX + i_uiWidth, i_rcDest.m_iY + i_uiHeight,
-                     GL_COLOR_BUFFER_BIT, GL_NEAREST );
-
-  glBindFramebuffer( GL_DRAW_FRAMEBUFFER, 0 );
-  //glBindFramebuffer( GL_READ_FRAMEBUFFER, 0 );
-
-  // Re-bind for read/draw on the original framebuffer
   glBindFramebuffer( GL_FRAMEBUFFER, s_hFramebuffer[0] );
+  glBindTexture( GL_TEXTURE_2D, static_cast<GLuint>( (size_t)i_rcGraphic.GetData() ) );
+  glCopyTexSubImage2D( GL_TEXTURE_2D, 0, i_rcDest.m_iX, i_rcDest.m_iY, i_rcSrc.m_iX, i_rcSrc.m_iY,
+                       i_uiWidth, i_uiHeight );
+  glBindTexture( GL_TEXTURE_2D, 0 );
 }
 
 
@@ -1334,7 +1329,31 @@ int32_t rumClientGraphic::Init( const rumConfig& i_rcConfig )
   glfwMakeContextCurrent( pcWindow );
 
   // Access to higher versions of OpenGL (generated from https://glad.dav1d.de/)
-  gladLoadGL();
+  if( !gladLoadGLLoader( reinterpret_cast<GLADloadproc>( glfwGetProcAddress ) ) )
+  {
+    Logger::LogStandard( "Failed to initialize OpenGL loader!", Logger::LOG_ERROR );
+    glfwDestroyWindow( pcWindow );
+    s_pcWindow = nullptr;
+    return RESULT_FAILED;
+  }
+
+  if( !glad_glGenFramebuffers && glad_glGenFramebuffersEXT )
+  {
+    glad_glBindFramebuffer = reinterpret_cast<PFNGLBINDFRAMEBUFFERPROC>( glad_glBindFramebufferEXT );
+    glad_glDeleteFramebuffers = reinterpret_cast<PFNGLDELETEFRAMEBUFFERSPROC>( glad_glDeleteFramebuffersEXT );
+    glad_glGenFramebuffers = reinterpret_cast<PFNGLGENFRAMEBUFFERSPROC>( glad_glGenFramebuffersEXT );
+    glad_glCheckFramebufferStatus = reinterpret_cast<PFNGLCHECKFRAMEBUFFERSTATUSPROC>( glad_glCheckFramebufferStatusEXT );
+    glad_glFramebufferTexture2D = reinterpret_cast<PFNGLFRAMEBUFFERTEXTURE2DPROC>( glad_glFramebufferTexture2DEXT );
+  }
+
+  if( !glad_glBindTexture || !glad_glGenFramebuffers || !glad_glBindFramebuffer ||
+      !glad_glFramebufferTexture2D || !glad_glCopyTexSubImage2D )
+  {
+    Logger::LogStandard( "Required OpenGL functions are unavailable.", Logger::LOG_ERROR );
+    glfwDestroyWindow( pcWindow );
+    s_pcWindow = nullptr;
+    return RESULT_FAILED;
+  }
 
   // Set vsync to a single frame to prevent tearing
   glfwSwapInterval( 1 );

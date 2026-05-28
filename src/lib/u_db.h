@@ -5,6 +5,7 @@
 
 #include <sqlite3.h>
 
+#include <memory>
 #include <queue>
 #include <mutex>
 #include <set>

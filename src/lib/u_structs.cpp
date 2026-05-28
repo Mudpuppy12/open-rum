@@ -96,9 +96,9 @@ void rumPoint::ScriptBind()
     .Ctor< int32_t, int32_t >()
     .Var( "x", &rumPoint::m_iX )
     .Var( "y", &rumPoint::m_iY )
-    .Func( "ToString", &ToString )
-    .Func( "Equals", &Equals )
-    .Func( "_subtract", &operator- )
+    .Func( "ToString", &rumPoint::ToString )
+    .Func( "Equals", &rumPoint::Equals )
+    .Func( "_subtract", &rumPoint::operator- )
     .SquirrelFunc( "_add", &ScriptOperatorAdd );
   Sqrat::RootTable( pcVM ).Bind( "rumPoint", cPoint );
 }
@@ -187,7 +187,7 @@ void rumPosition::ScriptBind()
     .Ctor()
     .Ctor<int32_t, int32_t>()
     .Ctor<const rumPoint&>()
-    .Func( "_subtract", &operator- )
+    .Func( "_subtract", &rumPosition::operator- )
     .SquirrelFunc( "_add", &ScriptOperatorAdd );
   Sqrat::RootTable( pcVM ).Bind( "rumPos", cPosition );
 }
@@ -274,9 +274,9 @@ void rumVector::ScriptBind()
     .Ctor<const rumVector&>()
     .Var( "x", &rumVector::m_fX )
     .Var( "y", &rumVector::m_fY )
-    .Func( "Magnitude", &Magnitude )
-    .Func( "Normalize", &Normalize )
-    .Func( "ToString", &ToString );
+    .Func( "Magnitude", &rumVector::Magnitude )
+    .Func( "Normalize", &rumVector::Normalize )
+    .Func( "ToString", &rumVector::ToString );
   Sqrat::RootTable( pcVM ).Bind( "rumVector", cVector );
 }
 
@@ -306,8 +306,8 @@ void rumRectangle::ScriptBind()
     .Ctor<int32_t, int32_t, uint32_t, uint32_t>()
     .Var( "p1", &rumRectangle::m_cPoint1 )
     .Var( "p2", &rumRectangle::m_cPoint2 )
-    .Func( "ContainsPoint", &Contains )
-    .Func( "ToString", &ToString );
+    .Func( "ContainsPoint", &rumRectangle::Contains )
+    .Func( "ToString", &rumRectangle::ToString );
   Sqrat::RootTable( pcVM ).Bind( "rumRect", cRectangle );
 }
 
@@ -333,17 +333,17 @@ void rumColor::ScriptBind()
     .Ctor<int32_t, int32_t, int32_t>()
     .Ctor<int32_t, int32_t, int32_t, int32_t>()
     .Ctor<const rumColor&>()
-    .Func( "GetRedComponent", &GetRed )
-    .Func( "GetBlueComponent", &GetBlue )
-    .Func( "GetGreenComponent", &GetGreen )
-    .Func( "GetAlphaComponent", &GetAlpha )
-    .Func( "SetRedComponent", &SetRed )
-    .Func( "SetBlueComponent", &SetBlue )
-    .Func( "SetGreenComponent", &SetGreen )
-    .Func( "SetAlphaComponent", &SetAlpha )
-    .Func( "SetValue", &SetVal )
-    .Func( "CopyValue", &CopyVal )
-    .Func( "GetValue", &GetRGBA );
+    .Func( "GetRedComponent", &rumColor::GetRed )
+    .Func( "GetBlueComponent", &rumColor::GetBlue )
+    .Func( "GetGreenComponent", &rumColor::GetGreen )
+    .Func( "GetAlphaComponent", &rumColor::GetAlpha )
+    .Func( "SetRedComponent", &rumColor::SetRed )
+    .Func( "SetBlueComponent", &rumColor::SetBlue )
+    .Func( "SetGreenComponent", &rumColor::SetGreen )
+    .Func( "SetAlphaComponent", &rumColor::SetAlpha )
+    .Func( "SetValue", &rumColor::SetVal )
+    .Func( "CopyValue", &rumColor::CopyVal )
+    .Func( "GetValue", &rumColor::GetRGBA );
   Sqrat::RootTable( pcVM ).Bind( "rumColor", cColor );
 
   Sqrat::RootTable( pcVM )

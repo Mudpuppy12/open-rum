@@ -144,14 +144,18 @@ void rumPropertyContainer::ScriptBind()
 
   Sqrat::Class<rumPropertyContainer, Sqrat::NoConstructor<rumPropertyContainer> > cPropertyContainer( pcVM, "rumPropertyContainer" );
   cPropertyContainer
-    .Func( "AdjustProperty", &AdjustProperty )
-    .Func( "CapProperty", &CapProperty )
-    .Func( "HasProperty", &HasProperty )
-    .Func( "RemoveAllProperties", &RemoveAllProperties )
-    .Func( "RemoveProperty", &RemoveProperty )
-    .Func( "SetProperty", &SetProperty )
-    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID, Sqrat::Object )>( "GetProperty", &GetProperty )
-    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID )>( "GetProperty", &GetProperty );
+    .Func( "AdjustProperty", &rumPropertyContainer::AdjustProperty )
+    .Func( "CapProperty", &rumPropertyContainer::CapProperty )
+    .Func( "HasProperty", &rumPropertyContainer::HasProperty )
+    .Func( "RemoveAllProperties", &rumPropertyContainer::RemoveAllProperties )
+    .Func( "RemoveProperty", &rumPropertyContainer::RemoveProperty )
+    .Func( "SetProperty", &rumPropertyContainer::SetProperty )
+    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID, Sqrat::Object )>(
+      "GetProperty", static_cast<Sqrat::Object( rumPropertyContainer::* )( rumAssetID, Sqrat::Object )>(
+        &rumPropertyContainer::GetProperty ) )
+    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID )>(
+      "GetProperty", static_cast<Sqrat::Object( rumPropertyContainer::* )( rumAssetID )>(
+        &rumPropertyContainer::GetProperty ) );
   Sqrat::RootTable( pcVM ).Bind( "rumPropertyContainer", cPropertyContainer );
 }
 
@@ -342,7 +346,7 @@ int32_t rumPropertyContainer::SetProperty( rumAssetID i_ePropertyID, Sqrat::Obje
       eResult = RESULT_FAILED;
     }
   }
-  else if( !( iter->second.GetObjectA()._unVal.raw == i_sqValue.GetObjectA()._unVal.raw ) )
+  else if( !( iter->second.GetObject()._unVal.raw == i_sqValue.GetObject()._unVal.raw ) )
   {
     // The property already exists, but does not match the currently stored value
     iter->second = i_sqValue;

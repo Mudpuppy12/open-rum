@@ -111,16 +111,16 @@ void rumClientScrollBuffer::ScriptBind()
 
   Sqrat::DerivedClass<rumClientScrollBuffer, rumClientControl> cClientScrollBuffer( pcVM, "rumClientScrollBuffer" );
   cClientScrollBuffer
-    .Func( "End", &BufferEnd )
-    .Func( "Home", &BufferHome )
-    .Func( "PageDown", &BufferPageDown )
-    .Func( "PageUp", &BufferPageUp )
-    .Func( "ScrollDown", &BufferDown )
-    .Func( "ScrollUp", &BufferUp )
-    .Func( "SetBufferHeight", &ScriptSetBufferPixelHeight )
-    .Func( "SetScrollbarColors", &SetScrollbarColors )
-    .Func( "SetScrollbarWidth", &SetScrollbarWidth )
-    .Func( "ShowScrollbar", &ShowScrollbar );
+    .Func( "End", &rumClientScrollBuffer::BufferEnd )
+    .Func( "Home", &rumClientScrollBuffer::BufferHome )
+    .Func( "PageDown", &rumClientScrollBuffer::BufferPageDown )
+    .Func( "PageUp", &rumClientScrollBuffer::BufferPageUp )
+    .Func( "ScrollDown", &rumClientScrollBuffer::BufferDown )
+    .Func( "ScrollUp", &rumClientScrollBuffer::BufferUp )
+    .Func( "SetBufferHeight", &rumClientScrollBuffer::ScriptSetBufferPixelHeight )
+    .Func( "SetScrollbarColors", &rumClientScrollBuffer::SetScrollbarColors )
+    .Func( "SetScrollbarWidth", &rumClientScrollBuffer::SetScrollbarWidth )
+    .Func( "ShowScrollbar", &rumClientScrollBuffer::ShowScrollbar );
   Sqrat::RootTable( pcVM ).Bind( "rumScrollBuffer", cClientScrollBuffer );
 }
 

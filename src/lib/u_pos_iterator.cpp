@@ -153,15 +153,19 @@ void rumPositionIterator::ScriptBind()
 
   Sqrat::Class<rumPositionIterator> cPositionIterator( pcVM, "rumPositionIterator" );
   cPositionIterator
-    .Func( "GetFirstObject", &GetFirstObject )
-    .Func( "GetFirst", &GetFirst )
-    .Func( "GetNextObject", &GetNextObject )
-    .Func( "GetNumObjects", &GetNumObjects )
-    .Func( "GetTileID", &GetTileID )
-    .Func( "Reset", &Reset )
-    .Func( "Stop", &Stop )
-    .Func( "Stopped", &Done )
-    .Overload< Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType, rumAssetID )>( "GetNext", &GetNext )
-    .Overload< Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType )>( "GetNext", &GetNext );
+    .Func( "GetFirstObject", &rumPositionIterator::GetFirstObject )
+    .Func( "GetFirst", &rumPositionIterator::GetFirst )
+    .Func( "GetNextObject", &rumPositionIterator::GetNextObject )
+    .Func( "GetNumObjects", &rumPositionIterator::GetNumObjects )
+    .Func( "GetTileID", &rumPositionIterator::GetTileID )
+    .Func( "Reset", &rumPositionIterator::Reset )
+    .Func( "Stop", &rumPositionIterator::Stop )
+    .Func( "Stopped", &rumPositionIterator::Done )
+    .Overload< Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType, rumAssetID )>(
+      "GetNext", static_cast<Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType, rumAssetID )>(
+        &rumPositionIterator::GetNext ) )
+    .Overload< Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType )>(
+      "GetNext", static_cast<Sqrat::Object& ( rumPositionIterator::* )( rumPawn::PawnType )>(
+        &rumPositionIterator::GetNext ) );
   Sqrat::RootTable( pcVM ).Bind( "rumPositionIterator", cPositionIterator );
 }

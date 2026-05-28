@@ -14,8 +14,8 @@
 #ifdef _MSC_VER
   #define DEBUG_BREAK __debugbreak()
 #else
-  #include <sigtrap.h>
-  raise( SIGTRAP );
+  #include <csignal>
+  #define DEBUG_BREAK raise( SIGTRAP )
 #endif // _MSC_VER
 
 

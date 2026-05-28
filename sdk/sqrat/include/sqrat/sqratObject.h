@@ -196,6 +196,14 @@ public:
         return obj;
     }
 
+    virtual HSQOBJECT GetObjectA() const {
+        return GetObject();
+    }
+
+    virtual HSQOBJECT& GetObjectA() {
+        return GetObject();
+    }
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /// Allows the Object to be inputted directly into places that expect a HSQOBJECT
     ///

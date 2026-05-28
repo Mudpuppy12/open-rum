@@ -216,26 +216,34 @@ void rumGraphic::ScriptBind()
   Sqrat::DerivedClass<rumGraphic, rumGameObject, Sqrat::NoConstructor<rumGraphic>>
     cGraphic( pcVM, SCRIPT_GRAPHIC_NATIVE_CLASS );
   cGraphic
-    .Func( "GetAnimAspectRatio", &GetAnimAspectRatio )
-    .Func( "GetAspectRatio", &GetAspectRatio )
-    .Func( "GetAttributes", &GetAttributes )
-    .Func( "SetAttributes", &SetAttributes )
-    .Func( "GetHeight", &GetHeight )
-    .Func( "GetWidth", &GetWidth )
-    .Func( "GetFrameHeight", &GetFrameHeight )
-    .Func( "GetFrameWidth", &GetFrameWidth )
-    .Func( "GetNumAnimFrames", &GetNumAnimFrames )
-    .Func( "GetScaledHeight", &GetScaledHeight )
-    .Func( "GetScaledWidth", &GetScaledWidth )
-    .Func( "GetScaledFrameHeight", &GetScaledFrameHeight )
-    .Func( "GetScaledFrameWidth", &GetScaledFrameWidth )
-    .Func( "Shift", &Shift )
-    .Overload<uint32_t( rumGraphic::* )( void )>( "AnimationAdvance", &AnimationAdvance )
-    .Overload<uint32_t( rumGraphic::* )( uint32_t )>( "AnimationAdvance", &AnimationAdvance )
-    .Overload<void( rumGraphic::* )( const rumPoint& ) const>( "Draw", &Draw )
-    .Overload<void( rumGraphic::* )( const rumPoint&, const rumPoint&, uint32_t, uint32_t ) const>( "Draw", &Draw )
-    .Overload<void( rumGraphic::* )( const rumPoint& ) const>( "DrawAnimation", &DrawAnimation )
-    .Overload<void( rumGraphic::* )( const rumPoint&, uint32_t, uint32_t ) const>( "DrawAnimation", &DrawAnimation );
+    .Func( "GetAnimAspectRatio", &rumGraphic::GetAnimAspectRatio )
+    .Func( "GetAspectRatio", &rumGraphic::GetAspectRatio )
+    .Func( "GetAttributes", &rumGraphic::GetAttributes )
+    .Func( "SetAttributes", &rumGraphic::SetAttributes )
+    .Func( "GetHeight", &rumGraphic::GetHeight )
+    .Func( "GetWidth", &rumGraphic::GetWidth )
+    .Func( "GetFrameHeight", &rumGraphic::GetFrameHeight )
+    .Func( "GetFrameWidth", &rumGraphic::GetFrameWidth )
+    .Func( "GetNumAnimFrames", &rumGraphic::GetNumAnimFrames )
+    .Func( "GetScaledHeight", &rumGraphic::GetScaledHeight )
+    .Func( "GetScaledWidth", &rumGraphic::GetScaledWidth )
+    .Func( "GetScaledFrameHeight", &rumGraphic::GetScaledFrameHeight )
+    .Func( "GetScaledFrameWidth", &rumGraphic::GetScaledFrameWidth )
+    .Func( "Shift", &rumGraphic::Shift )
+    .Overload<uint32_t( rumGraphic::* )( void )>(
+      "AnimationAdvance", static_cast<uint32_t( rumGraphic::* )( void )>( &rumGraphic::AnimationAdvance ) )
+    .Overload<uint32_t( rumGraphic::* )( uint32_t )>(
+      "AnimationAdvance", static_cast<uint32_t( rumGraphic::* )( uint32_t )>( &rumGraphic::AnimationAdvance ) )
+    .Overload<void( rumGraphic::* )( const rumPoint& ) const>(
+      "Draw", static_cast<void( rumGraphic::* )( const rumPoint& ) const>( &rumGraphic::Draw ) )
+    .Overload<void( rumGraphic::* )( const rumPoint&, const rumPoint&, uint32_t, uint32_t ) const>(
+      "Draw", static_cast<void( rumGraphic::* )( const rumPoint&, const rumPoint&, uint32_t, uint32_t ) const>(
+        &rumGraphic::Draw ) )
+    .Overload<void( rumGraphic::* )( const rumPoint& ) const>(
+      "DrawAnimation", static_cast<void( rumGraphic::* )( const rumPoint& ) const>( &rumGraphic::DrawAnimation ) )
+    .Overload<void( rumGraphic::* )( const rumPoint&, uint32_t, uint32_t ) const>(
+      "DrawAnimation", static_cast<void( rumGraphic::* )( const rumPoint&, uint32_t, uint32_t ) const>(
+        &rumGraphic::DrawAnimation ) );
   Sqrat::RootTable( pcVM ).Bind( "rumGraphicBase", cGraphic );
 
   rumGraphicAttributes::ScriptBind();

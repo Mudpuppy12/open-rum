@@ -1,6 +1,7 @@
 # Prerequisites
 *.d
-
+ultima/game
+*.db
 # Compiled Object files
 *.slo
 *.lo
@@ -43,6 +44,7 @@ Qt*.dll
 
 # User specific files
 *.user
+.DS_Store
 
 # Sqlite journal files
 *.db-shm
@@ -52,12 +54,17 @@ Qt*.dll
 
 /.vs
 /bin
+/build-linux*
+/build-macos-client
 /cmake
 /export*
 /lib
 /notes
 /sources
 /ultima/scripts/bin/
+/ultima/assets.db
+/ultima/datatables.db
+/ultima/strings.db
 
 /workbench.bat
 /rum_client_release.ini

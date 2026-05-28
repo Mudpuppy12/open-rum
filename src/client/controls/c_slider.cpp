@@ -51,13 +51,13 @@ void rumClientSlider::ScriptBind()
 
   Sqrat::DerivedClass<rumClientSlider, rumClientLabel> cClientSlider( pcVM, "rumClientSlider" );
   cClientSlider
-    .Func( "DecrementValue", &DecrementValue )
-    .Func( "IncrementValue", &IncrementValue )
-    .Func( "GetMaxValue", &GetMaxValue )
-    .Func( "GetMinValue", &GetMinValue )
-    .Func( "GetValue", &GetValue )
-    .Func( "SetValue", &SetValue )
-    .Func( "SetValueRange", &SetValueRange );
+    .Func( "DecrementValue", &rumClientSlider::DecrementValue )
+    .Func( "IncrementValue", &rumClientSlider::IncrementValue )
+    .Func( "GetMaxValue", &rumClientSlider::GetMaxValue )
+    .Func( "GetMinValue", &rumClientSlider::GetMinValue )
+    .Func( "GetValue", &rumClientSlider::GetValue )
+    .Func( "SetValue", &rumClientSlider::SetValue )
+    .Func( "SetValueRange", &rumClientSlider::SetValueRange );
   Sqrat::RootTable( pcVM ).Bind( "rumSlider", cClientSlider );
 
   rumScript::CreateClassScript( "Slider", "rumSlider" );

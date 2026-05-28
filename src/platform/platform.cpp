@@ -47,8 +47,6 @@ PlatformType GetPlatformType( const char* strPlatform )
 #include <time.h>
 #include <stdlib.h>
 
-extern time_t server_start_time;
-
 /*
  * An itoa implementation based off one taken from the web
  * copyright DJ Delorie.
@@ -174,6 +172,64 @@ ltoa( long value, char* string, int radix )
   return string;
 }
 
+
+char*
+lltoa( long long value, char* string, int radix )
+{
+  char tmp[65];
+  char* tp = tmp;
+  long long i;
+  unsigned long long v;
+  int sign;
+  char* sp;
+
+  if( radix > 36 || radix <= 1 )
+  {
+    return 0;
+  }
+
+  sign = ( radix == 10 && value < 0 );
+  if( sign )
+  {
+    v = -value;
+  }
+  else
+  {
+    v = (unsigned long long)value;
+  }
+
+  while( v || tp == tmp )
+  {
+    i = v % radix;
+    v = v / radix;
+    if( i < 10 )
+    {
+      *tp++ = i + '0';
+    }
+    else
+    {
+      *tp++ = i + 'a' - 10;
+    }
+  }
+
+  if( string == 0 )
+    string = (char*)malloc( ( tp - tmp ) + sign + 1 );
+  sp = string;
+
+  if( sign )
+  {
+    *sp++ = '-';
+  }
+
+  while( tp > tmp )
+  {
+    *sp++ = *--tp;
+  }
+
+  *sp = 0;
+  return string;
+}
+
 /* These two functions are normally windows only, but I took them from
  * WINE so we can emulate them here.
  */
@@ -183,14 +239,14 @@ int QueryPerformanceCounter( long long* counter )
 
   gettimeofday( &now, 0 );
 
-  *counter = ( ( ( now.tv_sec - server_start_time ) * ( unsigned long long )1000000 + now.tv_usec ) * 105 ) / 88;
+  *counter = now.tv_sec * 1000000LL + now.tv_usec;
 
   return 1;
 }
 
 int QueryPerformanceFrequency( long long* rate )
 {
-  *rate = 1193182;
+  *rate = 1000000;
   return 1;
 }
 

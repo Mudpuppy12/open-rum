@@ -105,7 +105,7 @@ namespace rumNetwork
     inet_pton( AF_INET, i_strAddr.c_str(), &cInAddr.s_addr );
 
     addrinfo cHints;
-    memset( &cHints, 0, sizeof addrinfo );
+    memset( &cHints, 0, sizeof( addrinfo ) );
     cHints.ai_family = AF_INET;
     cHints.ai_socktype = SOCK_STREAM;
     cHints.ai_protocol = IPPROTO_TCP;
@@ -361,7 +361,8 @@ namespace rumNetwork
           strConnect += rcDownloadInfo.m_strServer;
           strConnect += "\r\nConnection: close\r\nUser-Agent: RUM Client\r\n\r\n";
 
-          int32_t eStatus{ send( iSocket, strConnect.c_str(), (int32_t)strConnect.size(), 0 ) };
+          int32_t eStatus{ static_cast<int32_t>(
+            send( iSocket, strConnect.c_str(), static_cast<int32_t>( strConnect.size() ), 0 ) ) };
           if( SOCKET_ERROR == eStatus )
           {
             std::string strError{ "Download file failed connection: " };
@@ -381,7 +382,8 @@ namespace rumNetwork
       else if( rcDownloadInfo.m_pcOutfile && rcDownloadInfo.m_pcOutfile->is_open() )
       {
         // Continue downloading
-        const int32_t eStatus{ recv( rcDownloadInfo.m_iSocket, g_cBuffer, g_uiBufferSize, 0 ) };
+        const int32_t eStatus{ static_cast<int32_t>(
+          recv( rcDownloadInfo.m_iSocket, g_cBuffer, g_uiBufferSize, 0 ) ) };
         if( SOCKET_ERROR == eStatus )
         {
           Logger::LogStandard( "Download file network failure", Logger::LOG_ERROR );
@@ -612,7 +614,7 @@ namespace rumNetwork
     // This code will make the socket cleanly reuse the port in case of crash.
     // This applies to UNIX machines, maybe not so much Windows.
 #ifndef WIN32
-    int32_t iOptVal;
+    int32_t iOptVal{ 1 };
     if( setsockopt( g_iSocket, SOL_SOCKET, SO_REUSEADDR, (char*)&iOptVal, sizeof( int32_t ) ) == SOCKET_ERROR )
     {
       Logger::LogStandard( "Warning: Setting the socket option SO_REUSEADDR failed" );

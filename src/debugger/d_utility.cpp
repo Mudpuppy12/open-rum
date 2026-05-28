@@ -31,6 +31,7 @@ SOFTWARE.
 #include <d_settings.h>
 
 #include <algorithm>
+#include <sstream>
 #include <vector>
 
 
@@ -377,25 +378,9 @@ namespace rumDebugUtility
         sq_getinteger( i_pcVM, i_iIndex, &i );
         if( i_bValuesAsHex )
         {
-          static char strHighBuffer[20] = { '0', 'x', '\0' };
-          static char strLowBuffer[20] = { '\0' };
-
-#if _WIN64 || __x86_64__ || __ppc64__
-          if( sizeof( SQInteger ) == sizeof( int64_t ) && ( i >> 32 ) > 0 )
-          {
-            _itoa_s( static_cast<int32_t>( i >> 32 ), &strHighBuffer[2], 18, 16 );
-            strVariable = strHighBuffer;
-            strVariable += _itoa_s( static_cast<int32_t>( i ), &strLowBuffer[0], 20, 16 );
-          }
-          else
-          {
-            _itoa_s( static_cast<int32_t>( i ), &strHighBuffer[2], 18, 16 );
-            strVariable = strHighBuffer;
-          }
-#else
-          _itoa_s( static_cast<int32_t>( i ), &strHighBuffer[2], 18, 16 );
-          strVariable = strHighBuffer;
-#endif
+          std::ostringstream cStream;
+          cStream << "0x" << std::hex << i;
+          strVariable = cStream.str();
         }
         else
         {

@@ -560,8 +560,13 @@ void rumServerPawn::ScriptBind()
     .Func( "PopPacket", &PopPacket )
     .Func( "PopPathPosition", &PopPathPosition )
     .Func( "SendBroadcast", &ScriptSendPacket )
-    .Overload<bool( rumServerPawn::* )( const rumPosition&, uint32_t, rumDirectionType )>( "FindPath", &FindPath )
-    .Overload<bool( rumServerPawn::* )( const rumPosition&, uint32_t )>( "FindPath", &FindPath );
+    .Overload<bool( rumServerPawn::* )( const rumPosition&, uint32_t, rumDirectionType )>(
+      "FindPath",
+      static_cast<bool ( rumServerPawn::* )( const rumPosition&, uint32_t, rumDirectionType )>(
+        &rumServerPawn::FindPath ) )
+    .Overload<bool( rumServerPawn::* )( const rumPosition&, uint32_t )>(
+      "FindPath",
+      static_cast<bool ( rumServerPawn::* )( const rumPosition&, uint32_t )>( &rumServerPawn::FindPath ) );
   Sqrat::RootTable( pcVM ).Bind( "rumPawn", cServerPawn );
 
   Sqrat::DerivedClass<rumServerCreature, rumServerPawn> cServerCreature( pcVM, "rumServerCreature" );

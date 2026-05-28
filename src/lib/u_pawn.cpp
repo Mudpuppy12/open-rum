@@ -269,36 +269,42 @@ void rumPawn::ScriptBind()
 
   Sqrat::DerivedClass<rumPawn, rumGameObject, Sqrat::NoConstructor<rumPawn>> cPawn( pcVM, "rumPawn" );
   cPawn
-    .Func( "SetBlocksLOS", &SetBlocksLOS )
-    .Func( "GetBlocksLOS", &GetBlocksLOS )
-    .Func( "SetCollisionFlags", &SetCollisionFlags )
-    .Func( "GetCollisionFlags", &GetCollisionFlags )
-    .Func( "SetMoveType", &SetMoveType )
-    .Func( "GetMoveType", &GetMoveType )
-    .Func( "GetPosition", &GetPos )
-    .Func( "GetMap", &GetMap_VM )
-    .Func( "GetMapID", &GetMapID )
-    .Func( "IsVisible", &IsVisible )
-    .Func( "GetState", &GetState )
-    .Func( "SetState", &SetState )
-    .Func( "SetVisibility", &SetVisibility )
-    .Func( "GetNumInventoryItems", &GetNumInventoryItems )
-    .Func( "GetLightRange", &GetLightRange )
-    .Func( "SetLightRange", &SetLightRange )
-    .Func( "GetPlayerID", &GetPlayerID )
-    .Func( "GetPlayerName", &GetPlayerName )
-    .Func( "AddItem", &AddInventory )
-    .Func( "AddItemAsset", &AddInventoryAsset )
-    .Func( "DeleteInventory", &DeleteInventory )
-    .Func( "DeleteInventoryID", &DeleteInventoryID )
-    .Func( "TransferInventory", &TransferInventory )
-    .Func( "TransferInventoryID", &TransferInventoryID )
-    .Overload<Sqrat::Object( rumPawn::* )( rumUniqueID )>( "GetInventory", &FetchInventoryVM )
-    .Overload<rumInventoryIterator( rumPawn::* )( void )>( "GetInventory", &FetchInventoryIter )
-    .Overload<rumPlayer* ( rumPawn::* )( void )>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumPawn::* )( uint32_t )>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType )>( "GetNearestPlayer", &GetNearestPlayer )
-    .Overload<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType, bool )>( "GetNearestPlayer", &GetNearestPlayer );
+    .Func( "SetBlocksLOS", &rumPawn::SetBlocksLOS )
+    .Func( "GetBlocksLOS", &rumPawn::GetBlocksLOS )
+    .Func( "SetCollisionFlags", &rumPawn::SetCollisionFlags )
+    .Func( "GetCollisionFlags", &rumPawn::GetCollisionFlags )
+    .Func( "SetMoveType", &rumPawn::SetMoveType )
+    .Func( "GetMoveType", &rumPawn::GetMoveType )
+    .Func( "GetPosition", &rumPawn::GetPos )
+    .Func( "GetMap", &rumPawn::GetMap_VM )
+    .Func( "GetMapID", &rumPawn::GetMapID )
+    .Func( "IsVisible", &rumPawn::IsVisible )
+    .Func( "GetState", &rumPawn::GetState )
+    .Func( "SetState", &rumPawn::SetState )
+    .Func( "SetVisibility", &rumPawn::SetVisibility )
+    .Func( "GetNumInventoryItems", &rumPawn::GetNumInventoryItems )
+    .Func( "GetLightRange", &rumPawn::GetLightRange )
+    .Func( "SetLightRange", &rumPawn::SetLightRange )
+    .Func( "GetPlayerID", &rumPawn::GetPlayerID )
+    .Func( "GetPlayerName", &rumPawn::GetPlayerName )
+    .Func( "AddItem", &rumPawn::AddInventory )
+    .Func( "AddItemAsset", &rumPawn::AddInventoryAsset )
+    .Func( "DeleteInventory", &rumPawn::DeleteInventory )
+    .Func( "DeleteInventoryID", &rumPawn::DeleteInventoryID )
+    .Func( "TransferInventory", &rumPawn::TransferInventory )
+    .Func( "TransferInventoryID", &rumPawn::TransferInventoryID )
+    .Overload<Sqrat::Object( rumPawn::* )( rumUniqueID )>( "GetInventory", &rumPawn::FetchInventoryVM )
+    .Overload<rumInventoryIterator( rumPawn::* )( void )>( "GetInventory", &rumPawn::FetchInventoryIter )
+    .Overload<rumPlayer* ( rumPawn::* )( void )>(
+      "GetNearestPlayer", static_cast<rumPlayer* ( rumPawn::* )( void )>( &rumPawn::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumPawn::* )( uint32_t )>(
+      "GetNearestPlayer", static_cast<rumPlayer* ( rumPawn::* )( uint32_t )>( &rumPawn::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType )>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType )>( &rumPawn::GetNearestPlayer ) )
+    .Overload<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType, bool )>(
+      "GetNearestPlayer",
+      static_cast<rumPlayer* ( rumPawn::* )( uint32_t, rumDirectionType, bool )>( &rumPawn::GetNearestPlayer ) );
   Sqrat::RootTable( pcVM ).Bind( "rumPawnBase", cPawn );
 }
 

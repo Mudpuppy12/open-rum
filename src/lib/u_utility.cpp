@@ -2,6 +2,7 @@
 
 #include <u_script.h>
 
+#include <algorithm>
 #include <charconv>
 #include <filesystem>
 #include <random>
@@ -81,12 +82,9 @@ namespace rumFileUtils
   std::vector<std::string> GetDriveList()
   {
     std::vector<std::string> cDriveVector;
-    char* strDrives{ new char[MAX_PATH]() };
 #ifdef WIN32
+    char* strDrives{ new char[MAX_PATH]() };
     if( GetLogicalDriveStringsA( MAX_PATH, strDrives ) )
-#else
-#error DEFINE FOR YOUR OS
-#endif
     {
       for( int i = 0; i < 104; i += 4 )
       {
@@ -98,6 +96,9 @@ namespace rumFileUtils
     }
 
     delete[] strDrives;
+#else
+    cDriveVector.push_back( "/" );
+#endif
     return cDriveVector;
   }
  
@@ -296,7 +297,8 @@ namespace rumFileUtils
     const auto ulAttributes{ GetFileAttributes( i_strPath.c_str() ) };
     return ( ulAttributes & FILE_ATTRIBUTE_HIDDEN ) != 0;
 #else
-#error DEFINE FOR YOUR OS
+    const std::string strFilename{ std::filesystem::path( i_strPath ).filename().u8string() };
+    return !strFilename.empty() && strFilename.front() == '.';
 #endif
   }
 
@@ -307,7 +309,7 @@ namespace rumFileUtils
     const auto ulAttributes{ GetFileAttributes( i_strPath.c_str() ) };
     return ( ulAttributes & FILE_ATTRIBUTE_SYSTEM ) != 0;
 #else
-#error DEFINE FOR YOUR OS
+    return false;
 #endif
   }
 }
@@ -398,7 +400,7 @@ namespace rumStringUtils
       CloseClipboard();
     }
 #else
-#error provide clipboard implementation for your platform here
+    (void)i_strText;
 #endif
   }
 
@@ -433,7 +435,6 @@ namespace rumStringUtils
       }
     }
 #else
-#error provide clipboard implementation for your platform here
 #endif
 
     return strText.c_str();

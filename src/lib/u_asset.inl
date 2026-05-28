@@ -217,7 +217,7 @@ void rumAsset::ParsePropertyFields( rumStringUtils::StringVector&& i_rvFields )
 
 // static
 template< typename T >
-static void rumAsset::RegisterClass( const rumAsset* i_pcAsset )
+void rumAsset::RegisterClass( const rumAsset* i_pcAsset )
 {
   rumAssert( i_pcAsset != nullptr );
   if( nullptr == i_pcAsset )

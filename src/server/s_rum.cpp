@@ -61,6 +61,7 @@ SOFTWARE.
 #include <fstream>
 #include <iomanip>
 #include <map>
+#include <algorithm>
 
 #include <thread>
 
@@ -171,7 +172,7 @@ int32_t ParseArgs( int32_t i_iArgc, char* i_pcArgv[] );
 
 int32_t ReadNetworkMessages();
 
-void ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::ConnectionHash& i_rcConnectionHash );
+SOCKET ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::ConnectionHash& i_rcConnectionHash );
 
 void ScriptDebuggerThread( const std::string& i_strPath, const bool& i_rbShutdown );
 
@@ -297,7 +298,7 @@ int32_t main( int32_t i_iArgc, char* i_pcArgv[], char* i_pcEnvp[] )
 #ifdef WIN32
   SetConsoleCtrlHandler( (PHANDLER_ROUTINE)CtrlHandler, TRUE );
 #else
-  sigignore( SIGPIPE );
+  signal( SIGPIPE, SIG_IGN );
   signal( SIGTERM, signalCallback );
   signal( SIGINT, signalCallback );
   signal( SIGABRT, signalCallback );
@@ -305,7 +306,12 @@ int32_t main( int32_t i_iArgc, char* i_pcArgv[], char* i_pcEnvp[] )
 
   if( g_cConfigStruct.m_bService )
   {
+#ifdef WIN32
     ServiceRun();
+#else
+    Logger::LogStandard( "Error: -service is only supported on Windows", Logger::LOG_ERROR );
+    return RESULT_FAILED;
+#endif
   }
   else
   {
@@ -517,7 +523,7 @@ BOOL CtrlHandler( DWORD i_eCtrlType )
 void signalCallback( int32_t i_iSigNum )
 {
   RUM_COUT( "Signal " << i_iSigNum << " received\n" );
-  bShutdown = true;
+  g_bShutdown = true;
 }
 
 #endif // WIN32
@@ -1145,13 +1151,13 @@ void NetworkThread( SOCKET i_iListenSocket, const bool& i_rbShutdown )
 
   while( !i_rbShutdown )
   {
-    ResetDescriptors( i_iListenSocket, cFdSet, cConnectionHash );
+    const SOCKET iMaxSocket{ ResetDescriptors( i_iListenSocket, cFdSet, cConnectionHash ) };
 
     // Handle the recv and send packet queues
     rumNetwork::UpdatePackets( cConnectionHash );
 
     // Determine what sockets are ready to send or recv
-    if( select( 0, &cFdSet[rumNetwork::FD_SET_READ], &cFdSet[rumNetwork::FD_SET_WRITE],
+    if( select( static_cast<int>( iMaxSocket + 1 ), &cFdSet[rumNetwork::FD_SET_READ], &cFdSet[rumNetwork::FD_SET_WRITE],
                 &cFdSet[rumNetwork::FD_SET_EXCEPT], &cTimeVal ) > 0 )
     {
       // See if the client listening socket received data
@@ -1187,7 +1193,7 @@ void NetworkThread( SOCKET i_iListenSocket, const bool& i_rbShutdown )
             RUM_COUT( "Clients connected: " << cConnectionHash.size() << '\n' );
 
             // Mark the socket as non-blocking, for safety
-            u_long ulNoBlock{ 1 };
+            unsigned long ulNoBlock{ 1 };
             ioctlsocket( iClientSocket, FIONBIO, &ulNoBlock );
           }
         }
@@ -1246,7 +1252,7 @@ void NetworkThread( SOCKET i_iListenSocket, const bool& i_rbShutdown )
           // Something bad happened on the socket, or the client closed its half of the connection. Shut the connection
           // down and remove it from the list.
           int32_t iError;
-          int32_t iErrorLength{ sizeof( iError ) };
+          socklen_t iErrorLength{ sizeof( iError ) };
           getsockopt( iSocket, SOL_SOCKET, SO_ERROR, (char*)&iError, &iErrorLength );
           if( WSAEWOULDBLOCK != iError )
           {
@@ -1470,7 +1476,7 @@ int32_t ReadNetworkMessages()
 
 
 // Threaded
-void ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::ConnectionHash& i_rcConnectionHash )
+SOCKET ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::ConnectionHash& i_rcConnectionHash )
 {
   rumAssert( i_pcFdSet );
 
@@ -1483,6 +1489,7 @@ void ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::Co
   FD_SET( i_iListenSocket, &i_pcFdSet[rumNetwork::FD_SET_EXCEPT] );
 
   SOCKET iSocket{ INVALID_SOCKET };
+  SOCKET iMaxSocket{ i_iListenSocket };
   rumNetwork::rumConnection* pcConnection{ nullptr };
 
   // Add client connections
@@ -1490,6 +1497,7 @@ void ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::Co
   {
     iSocket = iter.first;
     pcConnection = iter.second;
+    iMaxSocket = std::max( iMaxSocket, iSocket );
 
     FD_SET( iSocket, &i_pcFdSet[rumNetwork::FD_SET_EXCEPT] );
 
@@ -1505,6 +1513,8 @@ void ResetDescriptors( SOCKET i_iListenSocket, fd_set* i_pcFdSet, rumNetwork::Co
       FD_SET( iSocket, &i_pcFdSet[rumNetwork::FD_SET_WRITE] );
     }
   }
+
+  return iMaxSocket;
 }
 
 
@@ -1523,7 +1533,7 @@ void ScriptDebuggerThread( const std::string& i_strPath, const bool& i_rbShutdow
 
 int32_t ScriptLoad( const std::string& i_strFilePath )
 {
-#ifdef _DEBUG
+#if defined( _DEBUG ) || defined( RUM_POSIX )
   return rumScript::Load( i_strFilePath );
 #else
   return RESULT_FAILED;
@@ -1543,7 +1553,7 @@ Sqrat::Object ScriptReadConfig()
 
 int32_t ScriptRequire( const std::string& i_strFilePath )
 {
-#ifdef _DEBUG
+#if defined( _DEBUG ) || defined( RUM_POSIX )
   return rumScript::Require( i_strFilePath );
 #else
   return RESULT_FAILED;
@@ -1826,7 +1836,6 @@ void ShowUsage()
 {
   RUM_COUT( '\n' << "Launches " << PROGRAM_LONG_DESC << "\n\n" );
 
-#ifdef WIN32
   RUM_COUT( "RUM_SERVER [-?|-h|-help] | [-game path][-port number][-fps number][-log file]\n" );
   RUM_COUT( '\n' );
   RUM_COUT( "-?, -h, -help\n" );
@@ -1847,6 +1856,7 @@ void ShowUsage()
   RUM_COUT( "-log file\n" );
   RUM_COUT( "   Specifies output file the server will use for logging events and errors\n" );
   RUM_COUT( "   Default is " << Logger::DEFAULT_LOG << '\n' );
+#ifdef WIN32
   RUM_COUT( "-install\n" );
   RUM_COUT( "   Installs the server as a Windows service\n" );
   RUM_COUT( "-uninstall\n" );
@@ -1857,8 +1867,6 @@ void ShowUsage()
   // add service stuff
 
   RUM_COUT( '\n' );
-#else
-#error UNHANDLED PLATFORM
 #endif
 }
 

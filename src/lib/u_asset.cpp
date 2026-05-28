@@ -336,12 +336,14 @@ void rumAsset::ScriptBind()
 
   Sqrat::DerivedClass<rumAsset, rumPropertyContainer, Sqrat::NoConstructor<rumAsset>> cAsset( pcVM, "rumAsset" );
   cAsset
-    .Func( "GetAssetID", &GetAssetID )
-    .Func( "GetAssetType", &GetAssetType )
-    .Func( "GetName", &GetName )
-    .Func( "ToString", &ToString )
-    .Overload<Sqrat::Object( rumAsset::* )( rumAssetID, Sqrat::Object )>( "GetProperty", &GetProperty )
-    .Overload<Sqrat::Object( rumAsset::* )( rumAssetID )>( "GetProperty", &GetProperty );
+    .Func( "GetAssetID", &rumAsset::GetAssetID )
+    .Func( "GetAssetType", &rumAsset::GetAssetType )
+    .Func( "GetName", &rumAsset::GetName )
+    .Func( "ToString", &rumAsset::ToString )
+    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID, Sqrat::Object )>(
+      "GetProperty", &rumPropertyContainer::GetProperty )
+    .Overload<Sqrat::Object( rumPropertyContainer::* )( rumAssetID )>(
+      "GetProperty", &rumPropertyContainer::GetProperty );
   Sqrat::RootTable( pcVM ).Bind( "rumAsset", cAsset );
 
   rumFileAsset::ScriptBind();

@@ -10,7 +10,7 @@
 #include <u_log.h>
 
 // Static initializers
-SOCKET rumClientPlayer::s_uiClientPlayerID{ INVALID_GAME_ID };
+rumUniqueID rumClientPlayer::s_uiClientPlayerID{ INVALID_GAME_ID };
 SOCKET rumClientPlayer::s_uiClientPlayerSocket{ INVALID_SOCKET };
 
 

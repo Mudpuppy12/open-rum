@@ -331,23 +331,23 @@ void rumClientTextBox::ScriptBind()
 
   Sqrat::DerivedClass<rumClientTextBox, rumClientControl> cClientTextBox( pcVM, "rumClientTextBox" );
   cClientTextBox
-    .Func( "CharacterBackspace", &CharacterBackspace )
-    .Func( "CharacterDelete", &CharacterDelete )
-    .Func( "CursorLeft", &CursorLeft )
-    .Func( "CursorRight", &CursorRight )
-    .Func( "CursorHome", &CursorHome )
-    .Func( "CursorEnd", &CursorEnd )
-    .Func( "CopyTextToClipboard", &CopyTextToClipboard )
-    .Func( "PasteTextFromClipboard", &PasteTextFromClipboard )
-    .Func( "SelectAll", &SelectAll )
-    .Func( "ObscureText", &ObscureText )
-    .Func( "CharacterAdd", &ScriptCharacterAdd )
-    .Func( "GetText", &GetText )
-    .Func( "GetSelectedText", &GetSelectedText )
-    .Func( "HasSelectedText", &HasSelectedText )
-    .Func( "SetInputRegEx", &SetInputRegEx )
-    .Func( "SetText", &SetText )
-    .Func( "SetMaxInputSize", &SetMaxInputSize );
+    .Func( "CharacterBackspace", &rumClientTextBox::CharacterBackspace )
+    .Func( "CharacterDelete", &rumClientTextBox::CharacterDelete )
+    .Func( "CursorLeft", &rumClientTextBox::CursorLeft )
+    .Func( "CursorRight", &rumClientTextBox::CursorRight )
+    .Func( "CursorHome", &rumClientTextBox::CursorHome )
+    .Func( "CursorEnd", &rumClientTextBox::CursorEnd )
+    .Func( "CopyTextToClipboard", &rumClientTextBox::CopyTextToClipboard )
+    .Func( "PasteTextFromClipboard", &rumClientTextBox::PasteTextFromClipboard )
+    .Func( "SelectAll", &rumClientTextBox::SelectAll )
+    .Func( "ObscureText", &rumClientTextBox::ObscureText )
+    .Func( "CharacterAdd", &rumClientTextBox::ScriptCharacterAdd )
+    .Func( "GetText", &rumClientTextBox::GetText )
+    .Func( "GetSelectedText", &rumClientTextBox::GetSelectedText )
+    .Func( "HasSelectedText", &rumClientTextBox::HasSelectedText )
+    .Func( "SetInputRegEx", &rumClientTextBox::SetInputRegEx )
+    .Func( "SetText", &rumClientTextBox::SetText )
+    .Func( "SetMaxInputSize", &rumClientTextBox::SetMaxInputSize );
   Sqrat::RootTable( pcVM ).Bind( "rumTextBox", cClientTextBox );
 
   rumScript::CreateClassScript( "TextBox", "rumTextBox" );

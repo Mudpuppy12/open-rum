@@ -82,6 +82,7 @@ PlatformType GetPlatformType( const char* strPlatform );
     #include <fcntl.h>
     #include <netdb.h>
     #include <errno.h>
+    #include <sys/ioctl.h>
   #endif
 
   #include "config.h"
@@ -94,7 +95,7 @@ PlatformType GetPlatformType( const char* strPlatform );
   #endif
 
   #ifndef SOCKET
-  #define SOCKET unsigned int
+  #define SOCKET int
   #endif
 
   #ifndef INVALID_SOCKET
@@ -107,6 +108,18 @@ PlatformType GetPlatformType( const char* strPlatform );
 
   #ifndef SD_SEND
   #define SD_SEND 1
+  #endif
+
+  #ifndef SD_BOTH
+  #define SD_BOTH SHUT_RDWR
+  #endif
+
+  #ifndef WSAEWOULDBLOCK
+  #define WSAEWOULDBLOCK EWOULDBLOCK
+  #endif
+
+  #ifndef atoi64
+  #define atoi64 atoll
   #endif
 
   #ifndef FALSE
@@ -122,14 +135,24 @@ PlatformType GetPlatformType( const char* strPlatform );
   #endif
 
   #define closesocket(s) close(s)
+  #define ioctlsocket(s, cmd, argp) ioctl((s), (cmd), (argp))
 
-  // At least my flavor of unix (solaris) needs an itoa and ltoa implementation
-  char* itoa( int value, char* string, int radix );
-  char* ltoa( long value, char* string, int radix );
+	  // At least my flavor of unix (solaris) needs an itoa and ltoa implementation
+	  char* itoa( int value, char* string, int radix );
+	  char* ltoa( long value, char* string, int radix );
+	  char* lltoa( long long value, char* string, int radix );
 
   // Network defines, to make the patcher work nicer
   #ifndef SOCKADDR_IN
     #define SOCKADDR_IN struct sockaddr_in
+  #endif
+
+  #ifndef SOCKADDR
+  #define SOCKADDR struct sockaddr
+  #endif
+
+  #ifndef PSOCKADDR
+  #define PSOCKADDR struct sockaddr*
   #endif
 
   #ifndef LPSOCKADDR

@@ -81,7 +81,6 @@ int32_t rumFont::CreateGlyph( uint32_t i_uiCodePoint )
 
   int32_t eResult{ RESULT_FAILED };
 
-  static_assert( sizeof( FT_ULong ) == sizeof( uint32_t ) );
   const FT_ULong uiCharCode{ static_cast<FT_ULong>( i_uiCodePoint ) };
 
   const FT_Face pcFace{ reinterpret_cast<FT_Face>( m_pcFaceData ) };
@@ -119,10 +118,10 @@ int32_t rumFont::CreateGlyph( uint32_t i_uiCodePoint )
     FT_Glyph pcGlyph{ nullptr };
     if( FT_Get_Glyph( pcFace->glyph, &pcGlyph ) == 0 )
     {
-      int32_t iGlyphWidth{ pcFace->glyph->metrics.width >> 6 };
-      int32_t iGlyphHeight{ pcFace->glyph->metrics.height >> 6 };
-      const int32_t iGlyphAscent{ pcFace->glyph->metrics.horiBearingY >> 6 };
-      const int32_t iGlyphAdvance{ pcFace->glyph->advance.x >> 6 };
+      int32_t iGlyphWidth{ static_cast<int32_t>( pcFace->glyph->metrics.width >> 6 ) };
+      int32_t iGlyphHeight{ static_cast<int32_t>( pcFace->glyph->metrics.height >> 6 ) };
+      const int32_t iGlyphAscent{ static_cast<int32_t>( pcFace->glyph->metrics.horiBearingY >> 6 ) };
+      const int32_t iGlyphAdvance{ static_cast<int32_t>( pcFace->glyph->advance.x >> 6 ) };
 
       if( m_cAttributes.m_bOutlined )
       {
@@ -367,8 +366,8 @@ bool rumFont::CreateApp( const std::string& i_strFile, const std::string& i_strK
       eResult = FT_Set_Pixel_Sizes( pcFace, 0, i_rcFontAttributes.m_uiPixelHeight );
     }
 
-    const int32_t iAscent{ ( pcFace->size->metrics.ascender >> 6 ) };
-    const int32_t iDescent{ ( pcFace->size->metrics.descender >> 6 ) };
+    const int32_t iAscent{ static_cast<int32_t>( pcFace->size->metrics.ascender >> 6 ) };
+    const int32_t iDescent{ static_cast<int32_t>( pcFace->size->metrics.descender >> 6 ) };
 
     // This seems to give better results than metrics.height
     const int32_t iHeight{ iAscent + abs( iDescent ) };

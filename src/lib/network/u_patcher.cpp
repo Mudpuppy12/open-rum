@@ -6,6 +6,7 @@
 #include <u_utility.h>
 
 #include <filesystem>
+#include <algorithm>
 #include <fstream>
 
 #define PATCH_NAME "patch"

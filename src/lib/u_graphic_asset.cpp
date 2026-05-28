@@ -412,10 +412,10 @@ void rumGraphicAsset::ScriptBind()
 
   Sqrat::DerivedClass<rumGraphicAsset, rumFileAsset> cGraphicAsset( pcVM, ASSET_NATIVE_CLASS );
   cGraphicAsset
-    .Func( "GetAnimType", &GetAnimType )
-    .Func( "GetAnimInterval", &GetAnimInterval )
-    .Func( "GetNumAnimFrames", &GetNumAnimFrames )
-    .Func( "GetNumAnimStates", &GetNumAnimStates );
+    .Func( "GetAnimType", &rumGraphicAsset::GetAnimType )
+    .Func( "GetAnimInterval", &rumGraphicAsset::GetAnimInterval )
+    .Func( "GetNumAnimFrames", &rumGraphicAsset::GetNumAnimFrames )
+    .Func( "GetNumAnimStates", &rumGraphicAsset::GetNumAnimStates );
   Sqrat::RootTable( pcVM ).Bind( ASSET_NATIVE_CLASS, cGraphicAsset );
 
   // Bind all available assets to script

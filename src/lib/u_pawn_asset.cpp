@@ -108,7 +108,7 @@ void rumPawnAsset::ScriptBind()
 
   Sqrat::DerivedClass<rumPawnAsset, rumAsset, Sqrat::NoConstructor<rumPawnAsset> >
     cPawnAsset( pcVM, SCRIPT_PAWN_ASSET_NATIVE_CLASS );
-  cPawnAsset.Func( "GetGraphicID", &GetGraphicID );
+  cPawnAsset.Func( "GetGraphicID", &rumPawnAsset::GetGraphicID );
   Sqrat::RootTable( pcVM ).Bind( SCRIPT_PAWN_ASSET_NATIVE_CLASS, cPawnAsset );
 
   rumCreatureAsset::ScriptBind();

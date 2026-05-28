@@ -47,10 +47,10 @@ typedef int32_t NativeHandle;
     "---------------------------------------------------------\n\n"
 
 #define DEFAULT_GAME_PATH "game"
-#define DEFAULT_GAME_FILE DEFAULT_GAME_PATH ## ".rum"
+#define DEFAULT_GAME_FILE DEFAULT_GAME_PATH ".rum"
 
 #define CSV_FOLDER_NAME   "csv"
-#define CSV_EXTENSION     "." ## CSV_FOLDER_NAME
+#define CSV_EXTENSION     "." CSV_FOLDER_NAME
 
 // All functions below must be defined by any program linking against this lib
 

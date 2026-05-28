@@ -2,6 +2,7 @@
 
 #include <squirrel.h>
 
+#include <cstdint>
 #include <string>
 
 // Offers various convenience functions for fetching info from Squirrel and converting its data to strings for output

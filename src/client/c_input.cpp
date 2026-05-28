@@ -14,15 +14,15 @@ void rumKeypressBase::ScriptBind()
 
   Sqrat::Class<rumKeypressBase, Sqrat::NoConstructor<rumKeypressBase>> cKeypressBase( pcVM, "rumKeypressBase" );
   cKeypressBase
-    .Func( "GetKey", &GetKey )
-    .Func( "GetAscii", &GetAscii )
-    .Func( "GetScancode", &GetScancode )
-    .Func( "AltPressed", &AltPressed )
-    .Func( "CtrlPressed", &CtrlPressed )
-    .Func( "OSKeyPressed", &OSPressed )
-    .Func( "ShiftPressed", &ShiftPressed )
-    .Func( "IsPrintable", &IsPrintable )
-    .Func( "ToString", &ToString_VM );
+    .Func( "GetKey", &rumKeypressBase::GetKey )
+    .Func( "GetAscii", &rumKeypressBase::GetAscii )
+    .Func( "GetScancode", &rumKeypressBase::GetScancode )
+    .Func( "AltPressed", &rumKeypressBase::AltPressed )
+    .Func( "CtrlPressed", &rumKeypressBase::CtrlPressed )
+    .Func( "OSKeyPressed", &rumKeypressBase::OSPressed )
+    .Func( "ShiftPressed", &rumKeypressBase::ShiftPressed )
+    .Func( "IsPrintable", &rumKeypressBase::IsPrintable )
+    .Func( "ToString", &rumKeypressBase::ToString_VM );
   Sqrat::RootTable( pcVM ).Bind( "rumKeypressBase", cKeypressBase );
 }
 

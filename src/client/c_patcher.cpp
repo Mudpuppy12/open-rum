@@ -12,8 +12,10 @@
 
 #ifdef WIN32
   #define PLATFORM_ID 1
+#elif defined( __APPLE__ )
+  #define PLATFORM_ID 3
 #else
-  #error DEFINE YOUR PLATFORM ID HERE
+  #define PLATFORM_ID 2
 #endif
 
 // Static initializers

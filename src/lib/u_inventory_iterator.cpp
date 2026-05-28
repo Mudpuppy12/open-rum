@@ -127,13 +127,13 @@ void rumInventoryIterator::ScriptBind()
 
   Sqrat::Class<rumInventoryIterator> cInventoryIterator( pcVM, "rumInventoryIterator" );
   cInventoryIterator
-    .Func( "GetFirstObject", &GetFirstObject )
-    .Func( "GetFirst", &GetFirst )
-    .Func( "GetNextObject", &GetNextObject )
-    .Func( "GetNext", &GetNext )
-    .Func( "GetNumObjects", &GetNumObjects )
-    .Func( "Reset", &Reset )
-    .Func( "Stop", &Stop )
-    .Func( "Stopped", &Done );
+    .Func( "GetFirstObject", &rumInventoryIterator::GetFirstObject )
+    .Func( "GetFirst", &rumInventoryIterator::GetFirst )
+    .Func( "GetNextObject", &rumInventoryIterator::GetNextObject )
+    .Func( "GetNext", &rumInventoryIterator::GetNext )
+    .Func( "GetNumObjects", &rumInventoryIterator::GetNumObjects )
+    .Func( "Reset", &rumInventoryIterator::Reset )
+    .Func( "Stop", &rumInventoryIterator::Stop )
+    .Func( "Stopped", &rumInventoryIterator::Done );
   Sqrat::RootTable( pcVM ).Bind( "rumInventoryIterator", cInventoryIterator );
 }

@@ -4,6 +4,8 @@
 #include <platform.h>
 #include <u_assert.h>
 
+#include <cmath>
+#include <limits>
 #include <string>
 #include <vector>
 
